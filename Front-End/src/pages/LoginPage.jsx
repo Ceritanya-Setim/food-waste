@@ -122,7 +122,7 @@ export const Login = () => {
               <div className="relative flex items-center">
                 <span className="absolute left-3.5 text-slate-400"><EmailIcon /></span>
                 <input
-                  type="email" name="email" placeholder="nama@email.com"
+                  type="email" name="email" placeholder="nama@email.com ex:citra@example.com"
                   value={form.email} onChange={handleChange} required
                   className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-green-500 focus:bg-white focus:ring-2 focus:ring-green-500/20 transition"
                 />
@@ -141,7 +141,7 @@ export const Login = () => {
                 <span className="absolute left-3.5 text-slate-400"><LockIcon /></span>
                 <input
                   type={showPass ? "text" : "password"} name="password"
-                  placeholder="Masukkan password anda"
+                  placeholder="Masukkan password anda ex:password123"
                   value={form.password} onChange={handleChange} required
                   className="w-full pl-10 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-green-500 focus:bg-white focus:ring-2 focus:ring-green-500/20 transition"
                 />
