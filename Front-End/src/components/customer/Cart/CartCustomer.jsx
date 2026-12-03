@@ -11,7 +11,7 @@ const formatDate = (value) => {
 };
 
 const statusLabels = {
-  completed: "Selesai",
+  completed: "Pesanan tercatat",
   paid: "Menunggu pickup",
   pending: "Menunggu pembayaran",
   cancelled: "Dibatalkan",
@@ -50,7 +50,7 @@ export default function CartFlow() {
           <section className="grid grid-cols-2 gap-3">
             {[
               ["Total pesanan", summary.total_orders],
-              ["Pesanan selesai", summary.completed_orders],
+              ["Pesanan tercatat", summary.completed_orders],
             ].map(([label, value]) => (
               <div key={label} className="min-w-0 rounded-2xl border border-slate-100 bg-white p-4 sm:p-5">
                 <p className="text-xs font-semibold text-slate-500 sm:text-sm">{label}</p>
@@ -73,7 +73,7 @@ export default function CartFlow() {
         {!loading && !error && history?.orders?.length === 0 && (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
             <h2 className="font-bold text-[#163d2b]">Belum ada pesanan</h2>
-            <p className="mt-2 text-sm text-slate-500">Pesanan yang berhasil dibuat akan muncul di halaman ini.</p>
+            <p className="mt-2 text-sm text-slate-500">Pesanan yang tercatat pada akunmu akan muncul di halaman ini.</p>
           </div>
         )}
         {!loading && !error && history?.orders?.length > 0 && (
@@ -98,7 +98,7 @@ export default function CartFlow() {
                     <p className="mt-1 text-lg font-extrabold text-[#163d2b]">{formatPrice(order.total_price)}</p>
                   </div>
                 </div>
-                <p className="mt-3 text-xs leading-5 text-slate-500">Tunjukkan kode pickup kepada merchant saat mengambil pesanan. Pastikan jadwal dan lokasi pengambilan sudah dikonfirmasi melalui informasi pesanan.</p>
+                <p className="mt-3 text-xs leading-5 text-slate-500">Tunjukkan kode pickup kepada merchant saat mengambil pesanan. Status pada halaman ini mengikuti data sistem; konfirmasi pengambilan terpisah belum tersedia.</p>
               </article>
             ))}
           </section>
