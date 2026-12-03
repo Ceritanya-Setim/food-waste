@@ -11,7 +11,7 @@ export default function Navbar({ activePage, setActivePage, cartCount = 0 }) {
   const navigate = useNavigate();
 
   const goToPage = (page, path) => {
-    setActivePage(page);
+    setActivePage?.(page);
     navigate(path);
   };
 
