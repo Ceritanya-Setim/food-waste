@@ -225,3 +225,73 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+.customer-welcome-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 28px;
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+  color: white;
+  background:
+    radial-gradient(circle at 85% 18%, rgb(221 242 200 / 22%), transparent 28%),
+    linear-gradient(120deg, #163d2b 0%, #26734d 58%, #75a982 100%);
+  box-shadow: 0 22px 50px rgb(22 61 43 / 15%);
+}
+
+.customer-welcome-panel h1,
+.customer-welcome-panel h2 {
+  color: white !important;
+}
+
+.customer-welcome-panel p {
+  color: rgb(255 255 255 / 78%);
+}
+
+.customer-welcome-panel .customer-welcome-pill {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 999px;
+  padding: 0.55rem 0.9rem;
+  color: #f1f9e9;
+  background: rgb(255 255 255 / 10%);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.customer-page .customer-section-title {
+  color: var(--eco-ink);
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  font-weight: 850;
+}
+
+.customer-page article.bg-white {
+  border-radius: 22px;
+  box-shadow: 0 12px 32px rgb(22 61 43 / 6%);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.customer-page article.bg-white:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 38px rgb(22 61 43 / 10%);
+}
+
+.customer-page button:focus-visible,
+.customer-nav button:focus-visible,
+.customer-footer a:focus-visible {
+  outline: 3px solid rgb(117 169 130 / 65%);
+  outline-offset: 3px;
+}
+
+.customer-mobile-menu {
+  position: absolute;
+}
+
+@media (max-width: 767px) {
+  .customer-nav-links {
+    display: flex !important;
+  }
+}
