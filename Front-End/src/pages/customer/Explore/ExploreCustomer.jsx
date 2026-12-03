@@ -1,6 +1,6 @@
 import { useState } from "react";
 import NavbarConsumer from "../../../components/customer/Navbar/NavbarCustomer";
-import Footer from "../../../components/Footer";
+import CustomerFooter from "../../../components/customer/CustomerFooter";
 import { SearchIcon, FilterIcon, ChevronDownIcon } from "../../../components/Icons";
 
 
@@ -75,11 +75,11 @@ export default function ExplorePage() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="customer-page min-h-screen bg-[#f5f8f1]">
       <NavbarConsumer activePage={activePage} setActivePage={setActivePage} cartCount={cartCount} />
       <main className="max-w-[1120px] mx-auto px-6 py-8">
         <section className="mb-4">
-          <h1 className="text-4xl font-extrabold text-slate-900">Simpan makanan, hemat uang</h1>
+          <h1 className="text-4xl font-extrabold text-[#183326]">Simpan makanan, hemat uang</h1>
           <p className="text-slate-500 mt-2">Temukan makanan lezat di sekitarmu dengan harga terjangkau.</p>
         </section>
 
@@ -95,14 +95,14 @@ export default function ExplorePage() {
           {[ ["KATEGORI", "Semua"], ["TIPE HARGA", "Semua Harga"], ["LOKASI", "Semua Lokasi"] ].map(([label, value]) => (
             <div key={label} className="bg-white rounded-2xl border border-gray-100 p-4">
               <div className="text-xs font-bold uppercase text-slate-400 mb-2">{label}</div>
-              <div className="flex items-center justify-between text-slate-900">{value} <ChevronDownIcon /></div>
+              <div className="flex items-center justify-between text-[#183326]">{value} <ChevronDownIcon /></div>
             </div>
           ))}
         </section>
 
         <section className="flex flex-wrap gap-3 mb-6">
           {sorts.map((sort) => (
-            <button key={sort} onClick={() => setActiveSort(sort)} className={`${activeSort === sort ? 'bg-slate-900 text-white' : 'bg-white border border-gray-200 text-slate-700'} px-4 py-2 rounded-full font-bold`}>
+            <button key={sort} onClick={() => setActiveSort(sort)} className={`${activeSort === sort ? 'bg-[#163d2b] text-white' : 'bg-white border border-gray-200 text-slate-700'} px-4 py-2 rounded-full font-bold`}>
               {sort}
             </button>
           ))}
@@ -112,7 +112,7 @@ export default function ExplorePage() {
           {items.map((item) => (
             <article key={item.name} className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
               <div className="min-h-[160px] relative" style={{ background: item.color }}>
-                <span className={`absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-bold ${item.tag === 'GRATIS' ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-white'}`}>{item.tag}</span>
+                <span className={`absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-bold ${item.tag === 'GRATIS' ? 'bg-emerald-700 text-white' : 'bg-[#163d2b] text-white'}`}>{item.tag}</span>
               </div>
               <div className="p-4">
                 <h3 className="font-bold">{item.name}</h3>
@@ -120,10 +120,10 @@ export default function ExplorePage() {
                 <p className="text-sm text-slate-500">Ambil: {item.pickup}</p>
                 <div className="flex items-end justify-between mt-4">
                   <div>
-                    <div className={`${item.price === 'FREE' ? 'text-emerald-600 font-bold' : 'font-extrabold'}`}>{item.price}</div>
+                    <div className={`${item.price === 'FREE' ? 'text-emerald-700 font-bold' : 'font-extrabold'}`}>{item.price}</div>
                     <div className="text-xs text-slate-400 line-through">{item.original}</div>
                   </div>
-                  <button onClick={() => setCartCount((c) => c + 1)} className="px-4 py-2 rounded-full bg-slate-900 text-white font-bold">+ Tambah</button>
+                  <button onClick={() => setCartCount((c) => c + 1)} className="px-4 py-2 rounded-full bg-[#163d2b] text-white font-bold">+ Tambah</button>
                 </div>
               </div>
             </article>
@@ -131,10 +131,10 @@ export default function ExplorePage() {
         </section>
 
         <div className="flex justify-center mt-8">
-          <button className="px-6 py-3 rounded-full bg-slate-900 text-white font-bold">🗺️ Lihat Peta</button>
+          <button className="px-6 py-3 rounded-full bg-[#163d2b] text-white font-bold">🗺️ Lihat Peta</button>
         </div>
       </main>
-      <Footer />
+      <CustomerFooter />
     </div>
   );
 }
