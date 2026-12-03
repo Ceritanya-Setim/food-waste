@@ -47,15 +47,14 @@ export default function CartFlow() {
         </header>
 
         {history && (
-          <section className="grid grid-cols-3 gap-3">
+          <section className="grid grid-cols-2 gap-3">
             {[
               ["Total pesanan", summary.total_orders],
-              ["Selesai", summary.completed_orders],
-              ["Total belanja", formatPrice(summary.total_spending)],
+              ["Pesanan selesai", summary.completed_orders],
             ].map(([label, value]) => (
-              <div key={label} className="min-w-0 rounded-2xl border border-slate-100 bg-white p-3 sm:p-5">
-                <p className="text-[11px] font-semibold text-slate-500 sm:text-sm">{label}</p>
-                <p className="mt-2 break-words text-lg font-extrabold text-[#163d2b] sm:text-2xl">{value ?? "—"}</p>
+              <div key={label} className="min-w-0 rounded-2xl border border-slate-100 bg-white p-4 sm:p-5">
+                <p className="text-xs font-semibold text-slate-500 sm:text-sm">{label}</p>
+                <p className="mt-2 text-2xl font-extrabold text-[#163d2b]">{value ?? "—"}</p>
               </div>
             ))}
           </section>
