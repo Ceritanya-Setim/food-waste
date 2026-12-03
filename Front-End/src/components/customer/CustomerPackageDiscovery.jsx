@@ -98,6 +98,7 @@ function PackageDetail({ item, onClose }) {
             <p className="mt-1 text-sm leading-6 text-emerald-900/80">Ini adalah surprise package dari surplus harian. Kategori dan keterangan memberi gambaran umum, tetapi menu atau kombinasi isi aktual dapat berbeda dan tidak dapat dipilih.</p>
           </div>
           <p className="text-xs leading-5 text-slate-500">FoodSave belum menampilkan estimasi porsi maupun informasi alergen terverifikasi untuk paket ini. Jika kamu memiliki alergi atau pantangan makanan, konfirmasikan langsung kepada merchant sebelum membeli.</p>
+          <p className="rounded-xl border border-amber-100 bg-amber-50 p-3 text-xs leading-5 text-amber-900">Pemesanan dan pembayaran melalui aplikasi belum tersedia. Halaman ini saat ini digunakan untuk melihat informasi paket; belum ada reservasi atau konfirmasi pickup yang dibuat.</p>
           {detail?.average_rating > 0 && <p className="text-sm text-slate-600">Rating merchant/paket: <strong>{Number(detail.average_rating).toFixed(1)} / 5</strong> ({detail.total_reviewer || 0} ulasan)</p>}
         </div>
       </section>
