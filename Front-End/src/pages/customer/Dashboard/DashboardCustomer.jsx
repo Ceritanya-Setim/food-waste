@@ -28,8 +28,8 @@ export default function DashboardPage() {
 
   const categories = [
   { label: "Asian Food", img: AsianFoodImg, color: "#0f3f27" },
-  { label: "Bakery", img: BakeryImg, color: "#7f1d1d" },
-  { label: "Fast Food", img: FastFoodImg, color: "#4a1d96" },
+  { label: "Bakery", img: BakeryImg, color: "#26734d" },
+  { label: "Fast Food", img: FastFoodImg, color: "#163d2b" },
   { label: "Buffets", img: BuffetsImg, color: "#15803d" }
 ];
 
@@ -60,7 +60,7 @@ export default function DashboardPage() {
       time: "30 menit lagi",
       desc: "Pizza tipis renyah dengan saus tomat segar dan keju mozzarella berkualitas.",
       img: MargheritaPizza,
-      color: "linear-gradient(135deg,#7f1d1d,#b91c1c)",
+      color: "linear-gradient(135deg,#163d2b,#26734d)",
 
     },
     {
@@ -75,7 +75,7 @@ export default function DashboardPage() {
       time: "Habis hari ini",
       desc: "Paket berisi 4 macam pastry manis yang baru dipanggang pagi tadi.",
       img: PastryMixBox,
-      color: "linear-gradient(135deg,#4a1d96,#6d28d9)",
+      color: "linear-gradient(135deg,#26734d,#75a982)",
     },
   ];
 
