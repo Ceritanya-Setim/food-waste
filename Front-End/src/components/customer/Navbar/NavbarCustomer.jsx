@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { LeafIcon, CartIcon } from "../../Icons";
 
@@ -10,11 +9,9 @@ const links = [
 
 export default function Navbar({ activePage, setActivePage, cartCount = 0 }) {
   const navigate = useNavigate();
-  const [menuOpen, setMenuOpen] = useState(false);
 
   const goToPage = (page, path) => {
     setActivePage(page);
-    setMenuOpen(false);
     navigate(path);
   };
 
