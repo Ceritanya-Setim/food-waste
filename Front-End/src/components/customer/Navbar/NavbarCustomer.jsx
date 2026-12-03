@@ -35,7 +35,7 @@ export default function Navbar({ activePage, setActivePage, cartCount = 0 }) {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
-          <button type="button" onClick={() => goToPage("cart", "/CartConsumer")} className="customer-icon-button relative" aria-label={`Keranjang, ${cartCount} item`}>
+          <button type="button" onClick={() => goToPage("cart", "/CartConsumer")} className="customer-icon-button relative" aria-label="Pesanan saya">
             <CartIcon />
             {cartCount > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-emerald-700 px-1 text-[10px] font-extrabold text-white">{cartCount}</span>}
           </button>
