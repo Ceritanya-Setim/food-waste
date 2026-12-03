@@ -1,56 +1,58 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { LeafIcon, CartIcon } from "../../Icons";
 
-export default function Navbar({ activePage, setActivePage, cartCount }) {
-  const navigate = useNavigate();
+const links = [
+  { id: "dashboard", label: "Beranda", path: "/DashboardConsumer" },
+  { id: "explore", label: "Jelajahi", path: "/ExploreConsumer" },
+  { id: "impact", label: "Dampak", path: "/ImpactConsumer" },
+];
 
-  const goToPage = (page) => {
+export default function Navbar({ activePage, setActivePage, cartCount = 0 }) {
+  const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const goToPage = (page, path) => {
     setActivePage(page);
-    if (page === "dashboard") navigate("/DashboardConsumer");
-    if (page === "explore") navigate("/ExploreConsumer");
-    if (page === "impact") navigate("/ImpactConsumer");
-    if (page === "cart") navigate("/CartConsumer");
-    if (page === "profile") navigate("/ProfileConsumer");
+    setMenuOpen(false);
+    navigate(path);
   };
 
   return (
-    <nav className="sticky top-0 z-50 bg-white border-b border-gray-100 shadow-sm">
-      <div className="max-w-[1120px] mx-auto px-6 h-16 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3 cursor-pointer" onClick={() => goToPage("dashboard")}>
-          <div className="w-9 h-9 rounded-xl grid place-items-center bg-green-500 text-white">
-            <LeafIcon />
-          </div>
-          <span className="text-[1.1rem] font-extrabold text-slate-900">FoodSave</span>
-        </div>
-
-        <div className="flex gap-2">
-          {["dashboard", "explore", "impact"].map((page) => (
-            <button
-              key={page}
-              onClick={() => goToPage(page)}
-              className={`px-4 py-2 rounded-lg text-sm font-bold transition ${
-                activePage === page
-                  ? "bg-green-500 text-white"
-                  : "text-slate-600 hover:bg-gray-100 hover:text-slate-900"
-              }`}
-            >
-              {page === "dashboard" ? "Dashboard" : page === "explore" ? "Explore" : "Impact"}
+    <header className="customer-nav">
+      <div className="customer-nav-inner">
+        <button type="button" onClick={() => goToPage("dashboard", "/DashboardConsumer")} className="flex shrink-0 items-center gap-3 text-left" aria-label="FoodSave - kembali ke beranda">
+          <span className="customer-brand-mark"><LeafIcon /></span>
+          <span>
+            <span className="block text-lg font-extrabold leading-tight tracking-tight text-slate-900">FoodSave</span>
+            <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-700">Save food, save tomorrow</span>
+          </span>
+        </button>
+        <nav className="customer-nav-links hidden items-center gap-1 md:flex" aria-label="Navigasi utama">
+          {links.map((link) => (
+            <button key={link.id} type="button" onClick={() => goToPage(link.id, link.path)} className={`customer-nav-link ${activePage === link.id ? "is-active" : ""}`} aria-current={activePage === link.id ? "page" : undefined}>
+              {link.label}
             </button>
           ))}
-        </div>
-
-        <div className="flex items-center gap-3">
-          <button onClick={() => goToPage("cart")} className={`relative w-10 h-10 rounded-lg grid place-items-center transition ${activePage === "cart" ? "bg-emerald-600 text-white" : "bg-slate-50 text-slate-600 hover:bg-emerald-50"}`} type="button">
+        </nav>
+        <div className="flex shrink-0 items-center gap-2">
+          <button type="button" onClick={() => goToPage("cart", "/CartConsumer")} className="customer-icon-button relative" aria-label={`Keranjang, ${cartCount} item`}>
             <CartIcon />
-            {cartCount > 0 && (
-              <span className="-top-1 -right-1 absolute w-5 h-5 rounded-full bg-red-600 text-white text-xs font-extrabold grid place-items-center">{cartCount}</span>
-            )}
+            {cartCount > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-emerald-700 px-1 text-[10px] font-extrabold text-white">{cartCount}</span>}
           </button>
-          <button onClick={() => goToPage("profile")} className={`w-9 h-9 rounded-full grid place-items-center transition ${activePage === "profile" ? "bg-emerald-600 text-white" : "bg-amber-200 text-amber-800 hover:bg-amber-300"}`} type="button">
-            DB
+          <button type="button" onClick={() => goToPage("profile", "/ProfileConsumer")} className={`grid h-10 w-10 place-items-center rounded-full border text-xs font-extrabold transition ${activePage === "profile" ? "border-emerald-700 bg-emerald-700 text-white" : "border-emerald-100 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"}`} aria-label="Buka profil">DB</button>
+          <button type="button" onClick={() => setMenuOpen((open) => !open)} className="customer-icon-button md:hidden" aria-expanded={menuOpen} aria-label="Toggle navigasi">
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
+              {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+            </svg>
           </button>
         </div>
+        {menuOpen && (
+          <nav className="customer-mobile-menu absolute left-0 right-0 top-full border-t border-emerald-50 bg-white px-4 py-3 shadow-lg md:hidden" aria-label="Navigasi mobile">
+            {links.map((link) => <button key={link.id} type="button" onClick={() => goToPage(link.id, link.path)} className={`block w-full rounded-xl px-4 py-3 text-left text-sm font-bold ${activePage === link.id ? "bg-emerald-50 text-emerald-800" : "text-slate-600 hover:bg-slate-50"}`}>{link.label}</button>)}
+          </nav>
+        )}
       </div>
-    </nav>
+    </header>
   );
 }
