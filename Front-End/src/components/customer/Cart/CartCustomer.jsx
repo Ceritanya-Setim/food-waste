@@ -264,7 +264,7 @@ function CartPage({ cart, setCart, onCheckout }) {
                     <button
                       onClick={handlePromo}
                       disabled={promoApplied || !promoCode}
-                      className="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500 text-white hover:bg-orange-600 disabled:opacity-40 transition"
+                      className="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500 text-white hover:bg-emerald-800 disabled:opacity-40 transition"
                     >
                       {promoApplied ? "✓" : "Pakai"}
                     </button>
