@@ -111,7 +111,7 @@ const CartItem = ({ item, onQty, onRemove }) => (
             )}
             <span className="text-xs text-gray-400">• {item.resto}</span>
           </div>
-          <p className="text-base font-bold text-gray-900">{item.name}</p>
+          <p className="text-base font-bold text-[#183326]">{item.name}</p>
         </div>
         <button onClick={() => onRemove(item.id)} className="text-gray-300 hover:text-red-400 transition flex-shrink-0">
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
@@ -129,7 +129,7 @@ const CartItem = ({ item, onQty, onRemove }) => (
           {item.originalPrice && (
             <p className="text-xs text-gray-400 line-through">{fmt(item.originalPrice * item.qty)}</p>
           )}
-          <p className="text-base font-bold text-gray-900">{fmt(item.price * item.qty)}</p>
+          <p className="text-base font-bold text-[#183326]">{fmt(item.price * item.qty)}</p>
         </div>
       </div>
     </div>
@@ -148,14 +148,14 @@ const HistoryItem = ({ order, expanded, onToggle }) => (
         <p className="text-xs text-gray-400 mt-0.5">{order.date}</p>
       </div>
       <div className="flex flex-col items-end gap-1 ml-3 flex-shrink-0">
-        <p className="text-sm font-bold text-gray-900">{fmt(order.total)}</p>
+        <p className="text-sm font-bold text-[#183326]">{fmt(order.total)}</p>
         <svg className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
         </svg>
       </div>
     </button>
     {expanded && (
-      <div className="border-t border-gray-100 px-4 pb-4 pt-3 space-y-2 bg-gray-50">
+      <div className="border-t border-gray-100 px-4 pb-4 pt-3 space-y-2 bg-[#f5f8f1]">
         {order.items.map((it, i) => (
           <div key={i} className="flex items-center gap-2 text-sm text-gray-600">
             <span>{it.emoji}</span>
@@ -166,7 +166,7 @@ const HistoryItem = ({ order, expanded, onToggle }) => (
         <div className="pt-2 flex gap-2">
           <button className="flex-1 text-xs font-semibold border border-gray-200 rounded-xl py-2 text-gray-700 hover:bg-white transition">Lihat Detail</button>
           {order.status === "Selesai" && (
-            <button className="flex-1 text-xs font-semibold bg-gray-900 text-white rounded-xl py-2 hover:bg-gray-700 transition">Pesan Lagi</button>
+            <button className="flex-1 text-xs font-semibold bg-[#163d2b] text-white rounded-xl py-2 hover:bg-[#20583d] transition">Pesan Lagi</button>
           )}
         </div>
       </div>
@@ -195,11 +195,11 @@ function CartPage({ cart, setCart, onCheckout }) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-4 py-10">
+    <div className="customer-page min-h-screen bg-[#f5f8f1] px-4 py-10">
       <div className="max-w-4xl mx-auto space-y-6">
 
         <div>
-          <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">Keranjang & Pesanan</h1>
+          <h1 className="text-3xl font-extrabold text-[#183326] tracking-tight">Keranjang & Pesanan</h1>
           <p className="text-gray-500 text-sm mt-1">Kelola belanjaan dan histori pembelian Anda</p>
         </div>
 
@@ -213,12 +213,12 @@ function CartPage({ cart, setCart, onCheckout }) {
               key={t.key}
               onClick={() => setTab(t.key)}
               className={`flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-semibold transition-all ${
-                tab === t.key ? "bg-gray-900 text-white shadow" : "text-gray-500 hover:text-gray-800"
+                tab === t.key ? "bg-[#163d2b] text-white shadow" : "text-gray-500 hover:text-gray-800"
               }`}
             >
               {t.label}
               <span className={`text-xs rounded-full px-2 py-0.5 font-bold ${
-                tab === t.key ? "bg-white text-gray-900" : "bg-gray-100 text-gray-500"
+                tab === t.key ? "bg-white text-[#183326]" : "bg-gray-100 text-gray-500"
               }`}>{t.count}</span>
             </button>
           ))}
@@ -259,19 +259,19 @@ function CartPage({ cart, setCart, onCheckout }) {
                       onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
                       placeholder="Masukkan kode promo"
                       disabled={promoApplied}
-                      className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 disabled:bg-gray-50 disabled:text-gray-400"
+                      className="flex-1 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 disabled:bg-[#f5f8f1] disabled:text-gray-400"
                     />
                     <button
                       onClick={handlePromo}
                       disabled={promoApplied || !promoCode}
-                      className="px-4 py-2 rounded-xl text-sm font-semibold bg-orange-500 text-white hover:bg-orange-600 disabled:opacity-40 transition"
+                      className="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500 text-white hover:bg-orange-600 disabled:opacity-40 transition"
                     >
                       {promoApplied ? "✓" : "Pakai"}
                     </button>
                   </div>
-                  {promoApplied && <p className="text-xs text-emerald-600 font-medium mt-2">✅ Promo berhasil! Hemat Rp 15.000</p>}
+                  {promoApplied && <p className="text-xs text-emerald-700 font-medium mt-2">✅ Promo berhasil! Hemat Rp 15.000</p>}
                   {!promoApplied && promoCode && promoCode !== "FOODSAVE15" && (
-                    <p className="text-xs text-gray-400 mt-1.5">Coba: <span className="font-mono font-bold text-orange-500">FOODSAVE15</span></p>
+                    <p className="text-xs text-gray-400 mt-1.5">Coba: <span className="font-mono font-bold text-emerald-700">FOODSAVE15</span></p>
                   )}
                 </div>
               )}
@@ -280,7 +280,7 @@ function CartPage({ cart, setCart, onCheckout }) {
             {/* Summary */}
             <div className="lg:col-span-2">
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-5 py-5 sticky top-4 space-y-4">
-                <p className="text-base font-bold text-gray-900">Ringkasan Pembayaran</p>
+                <p className="text-base font-bold text-[#183326]">Ringkasan Pembayaran</p>
                 <div className="space-y-3 text-sm">
                   <div className="flex justify-between text-gray-600">
                     <span>Subtotal</span><span className="font-medium">{fmt(subtotal)}</span>
@@ -288,11 +288,11 @@ function CartPage({ cart, setCart, onCheckout }) {
                   <div className="flex justify-between text-gray-600">
                     <span>Ongkos Kirim</span><span className="font-medium">{fmt(ongkir)}</span>
                   </div>
-                  <div className="flex justify-between text-emerald-600">
+                  <div className="flex justify-between text-emerald-700">
                     <span>Diskon FoodSave</span><span className="font-semibold">−{fmt(diskon)}</span>
                   </div>
                   <hr className="border-gray-100" />
-                  <div className="flex justify-between font-bold text-base text-gray-900">
+                  <div className="flex justify-between font-bold text-base text-[#183326]">
                     <span>Total</span><span>{fmt(total)}</span>
                   </div>
                 </div>
@@ -300,7 +300,7 @@ function CartPage({ cart, setCart, onCheckout }) {
                 <button
                   onClick={() => cart.length > 0 && onCheckout()}
                   disabled={cart.length === 0}
-                  className="w-full py-3 rounded-xl text-sm font-bold bg-gray-900 text-white hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed transition active:scale-95 flex items-center justify-center gap-2"
+                  className="w-full py-3 rounded-xl text-sm font-bold bg-[#163d2b] text-white hover:bg-[#20583d] disabled:opacity-40 disabled:cursor-not-allowed transition active:scale-95 flex items-center justify-center gap-2"
                 >
                   Checkout Sekarang
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -308,7 +308,7 @@ function CartPage({ cart, setCart, onCheckout }) {
                   </svg>
                 </button>
 
-                <div className="bg-gray-50 rounded-xl px-3 py-2.5 flex items-start gap-2">
+                <div className="bg-[#f5f8f1] rounded-xl px-3 py-2.5 flex items-start gap-2">
                   <svg className="w-4 h-4 text-gray-400 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                   </svg>
@@ -344,7 +344,7 @@ function CartPage({ cart, setCart, onCheckout }) {
               ].map((stat, i) => (
                 <div key={i} className="bg-white rounded-2xl border border-gray-100 shadow-sm px-4 py-3 text-center">
                   <p className="text-xl">{stat.emoji}</p>
-                  <p className={`font-bold text-gray-900 mt-1 ${stat.small ? "text-xs" : "text-lg"}`}>{stat.value}</p>
+                  <p className={`font-bold text-[#183326] mt-1 ${stat.small ? "text-xs" : "text-lg"}`}>{stat.value}</p>
                   <p className="text-xs text-gray-400 mt-0.5">{stat.label}</p>
                 </div>
               ))}
@@ -352,7 +352,7 @@ function CartPage({ cart, setCart, onCheckout }) {
 
             <div className="flex gap-2 overflow-x-auto pb-1">
               {["Semua", "Selesai", "Dibatalkan"].map((f, i) => (
-                <button key={f} className={`flex-shrink-0 text-xs font-semibold px-4 py-1.5 rounded-full border transition ${i === 0 ? "bg-gray-900 text-white border-gray-900" : "border-gray-200 bg-white text-gray-600 hover:border-gray-900 hover:text-gray-900"}`}>
+                <button key={f} className={`flex-shrink-0 text-xs font-semibold px-4 py-1.5 rounded-full border transition ${i === 0 ? "bg-[#163d2b] text-white border-gray-900" : "border-gray-200 bg-white text-gray-600 hover:border-gray-900 hover:text-[#183326]"}`}>
                   {f}
                 </button>
               ))}
@@ -395,18 +395,18 @@ function CheckoutPage({ cart, onBack }) {
 
   if (paid) {
     return (
-      <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center gap-6 px-4">
+      <div className="min-h-screen bg-[#f5f8f1] flex flex-col items-center justify-center gap-6 px-4">
         <div className="bg-white rounded-3xl border border-gray-100 shadow-sm px-10 py-12 max-w-sm w-full text-center space-y-4">
           <div className="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mx-auto text-4xl">✅</div>
-          <h2 className="text-2xl font-extrabold text-gray-900">Pembayaran Berhasil!</h2>
+          <h2 className="text-2xl font-extrabold text-[#183326]">Pembayaran Berhasil!</h2>
           <p className="text-sm text-gray-500">Pesanan kamu sedang diproses. Terima kasih sudah menyelamatkan makanan! 🌱</p>
           {savings > 0 && (
             <div className="bg-emerald-50 rounded-xl px-4 py-3">
               <p className="text-sm font-semibold text-emerald-700">Kamu hemat {fmt(savings)}!</p>
-              <p className="text-xs text-emerald-600 mt-0.5">Dan membantu mengurangi food waste</p>
+              <p className="text-xs text-emerald-700 mt-0.5">Dan membantu mengurangi food waste</p>
             </div>
           )}
-          <button onClick={onBack} className="w-full py-3 rounded-xl text-sm font-bold bg-gray-900 text-white hover:bg-gray-700 transition">
+          <button onClick={onBack} className="w-full py-3 rounded-xl text-sm font-bold bg-[#163d2b] text-white hover:bg-[#20583d] transition">
             Kembali ke Keranjang
           </button>
         </div>
@@ -416,17 +416,17 @@ function CheckoutPage({ cart, onBack }) {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 px-4 py-10">
+    <div className="min-h-screen bg-[#f5f8f1] px-4 py-10">
       <div className="max-w-4xl mx-auto space-y-6">
 
         <div className="flex items-center gap-3">
-          <button onClick={onBack} className="w-9 h-9 rounded-xl border border-gray-200 bg-white flex items-center justify-center hover:bg-gray-50 transition">
+          <button onClick={onBack} className="w-9 h-9 rounded-xl border border-gray-200 bg-white flex items-center justify-center hover:bg-[#f5f8f1] transition">
             <svg className="w-4 h-4 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
           </button>
           <div>
-            <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">Checkout</h1>
+            <h1 className="text-3xl font-extrabold text-[#183326] tracking-tight">Checkout</h1>
             <p className="text-gray-500 text-sm">Review & bayar pesanan</p>
           </div>
         </div>
@@ -436,7 +436,7 @@ function CheckoutPage({ cart, onBack }) {
 
             {/* Order summary */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-              <p className="text-base font-bold text-gray-900 mb-4">Ringkasan Pesanan</p>
+              <p className="text-base font-bold text-[#183326] mb-4">Ringkasan Pesanan</p>
               <div className="space-y-3">
                 {cart.map((item) => (
                   <div key={item.id} className="flex gap-4 items-center">
@@ -444,14 +444,14 @@ function CheckoutPage({ cart, onBack }) {
                       <img src={item.img} alt={item.name} className="w-full h-full object-cover" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-gray-900">{item.name}</p>
+                      <p className="text-sm font-semibold text-[#183326]">{item.name}</p>
                       <p className="text-xs text-gray-400 mt-0.5">{item.time} • {item.location}</p>
                     </div>
                     <div className="text-right flex-shrink-0">
                       {item.originalPrice && (
                         <p className="text-xs text-gray-400 line-through">{fmt(item.originalPrice * item.qty)}</p>
                       )}
-                      <p className="text-sm font-bold text-orange-500">{fmt(item.price * item.qty)}</p>
+                      <p className="text-sm font-bold text-emerald-700">{fmt(item.price * item.qty)}</p>
                     </div>
                   </div>
                 ))}
@@ -460,7 +460,7 @@ function CheckoutPage({ cart, onBack }) {
 
             {/* Donasi */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-              <p className="text-base font-bold text-gray-900 mb-1">Donasi Sukarela</p>
+              <p className="text-base font-bold text-[#183326] mb-1">Donasi Sukarela</p>
               <p className="text-sm text-gray-500 mb-4">Bantu FoodSave menjangkau lebih banyak orang yang membutuhkan.</p>
               <div className="flex flex-wrap gap-2 mb-3">
                 {DONATION_OPTIONS.map((opt) => (
@@ -469,7 +469,7 @@ function CheckoutPage({ cart, onBack }) {
                     onClick={() => { setSelectedDonation(opt); setCustomDonation(""); }}
                     className={`px-4 py-2 rounded-xl text-sm font-semibold border transition ${
                       selectedDonation === opt && !customDonation
-                        ? "border-orange-500 text-orange-500 bg-orange-50"
+                        ? "border-emerald-700 text-emerald-700 bg-emerald-50"
                         : "border-gray-200 text-gray-700 hover:border-gray-400"
                     }`}
                   >
@@ -484,14 +484,14 @@ function CheckoutPage({ cart, onBack }) {
                   value={customDonation}
                   onChange={(e) => { setCustomDonation(e.target.value); setSelectedDonation(null); }}
                   placeholder="Nominal lainnya"
-                  className="w-full border border-gray-200 rounded-xl pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent transition"
+                  className="w-full border border-gray-200 rounded-xl pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent transition"
                 />
               </div>
             </div>
 
             {/* Metode Pembayaran */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-              <p className="text-base font-bold text-gray-900 mb-4">Metode Pembayaran</p>
+              <p className="text-base font-bold text-[#183326] mb-4">Metode Pembayaran</p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {PAYMENT_METHODS.map((m) => (
                   <button
@@ -499,13 +499,13 @@ function CheckoutPage({ cart, onBack }) {
                     onClick={() => setSelectedPayment(m)}
                     className={`flex items-center justify-between px-4 py-3 rounded-xl border text-sm font-semibold transition ${
                       selectedPayment === m
-                        ? "border-orange-500 text-orange-500 bg-orange-50"
+                        ? "border-emerald-700 text-emerald-700 bg-emerald-50"
                         : "border-gray-200 text-gray-700 hover:border-gray-400"
                     }`}
                   >
                     {m}
                     {selectedPayment === m && (
-                      <svg className="w-4 h-4 text-orange-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                      <svg className="w-4 h-4 text-emerald-700 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                     )}
@@ -518,7 +518,7 @@ function CheckoutPage({ cart, onBack }) {
           {/* Right */}
           <div className="lg:col-span-2">
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-5 py-5 sticky top-4 space-y-4">
-              <p className="text-base font-bold text-gray-900">Rincian Harga</p>
+              <p className="text-base font-bold text-[#183326]">Rincian Harga</p>
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between text-gray-600">
                   <span>Subtotal</span><span className="font-medium">{fmt(subtotal)}</span>
@@ -527,15 +527,15 @@ function CheckoutPage({ cart, onBack }) {
                   <span>Donasi</span><span className="font-medium">{fmt(donationAmt)}</span>
                 </div>
                 <hr className="border-gray-100" />
-                <div className="flex justify-between font-bold text-base text-gray-900">
+                <div className="flex justify-between font-bold text-base text-[#183326]">
                   <span>Total Bayar</span>
-                  <span className="text-orange-500">{fmt(totalBayar)}</span>
+                  <span className="text-emerald-700">{fmt(totalBayar)}</span>
                 </div>
               </div>
 
               {savings > 0 && (
                 <div className="bg-emerald-50 border border-emerald-100 rounded-xl px-4 py-3 flex items-start gap-2">
-                  <svg className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <svg className="w-4 h-4 text-emerald-700 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                   <p className="text-xs text-emerald-700 font-medium leading-relaxed">
@@ -546,7 +546,7 @@ function CheckoutPage({ cart, onBack }) {
 
               <button
                 onClick={() => setPaid(true)}
-                className="w-full py-3 rounded-xl text-sm font-bold bg-gray-900 text-white hover:bg-gray-700 transition active:scale-95"
+                className="w-full py-3 rounded-xl text-sm font-bold bg-[#163d2b] text-white hover:bg-[#20583d] transition active:scale-95"
               >
                 Bayar {fmt(totalBayar)}
               </button>
