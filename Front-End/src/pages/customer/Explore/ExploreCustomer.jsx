@@ -1,6 +1,12 @@
 import { useState } from "react";
 import NavbarConsumer from "../../../components/customer/Navbar/NavbarCustomer";
 import CustomerFooter from "../../../components/customer/CustomerFooter";
+import PizzaSlice6Mix from "../../../assets/customer/Explore/Donasi/PizzaSlice6Mix.png";
+import BurgerFries from "../../../assets/customer/Explore/Gratis/Burger&Fries.png";
+import NasiGorengKambing from "../../../assets/customer/Explore/Donasi/NasiGorengKambing.png";
+import RotiManis from "../../../assets/customer/Explore/Donasi/RotiManis.png";
+import ChicknSaladBowl from "../../../assets/customer/Explore/Donasi/ChicknSaladBowl.png";
+import BentoBox from "../../../assets/customer/Explore/Gratis/BentoBox.png";
 import { SearchIcon, FilterIcon, ChevronDownIcon } from "../../../components/Icons";
 
 
@@ -14,6 +20,7 @@ export default function ExplorePage() {
   const items = [
     {
       name: "Pizza Slice Mix (6 pcs)",
+      img: PizzaSlice6Mix,
       store: "Pizza Hut",
       dist: "1.2 km",
       pickup: "19:00–21:00",
@@ -24,6 +31,7 @@ export default function ExplorePage() {
     },
     {
       name: "Burger & Fries Pack",
+      img: BurgerFries,
       store: "Burger King",
       dist: "0.8 km",
       pickup: "20:00–22:00",
@@ -34,6 +42,7 @@ export default function ExplorePage() {
     },
     {
       name: "Nasi Goreng Kambing...",
+      img: NasiGorengKambing,
       store: "Kebon Sirih",
       dist: "2.5 km",
       pickup: "21:00–23:00",
@@ -44,6 +53,7 @@ export default function ExplorePage() {
     },
     {
       name: "Paket Roti Manis (10 pcs)",
+      img: RotiManis,
       store: "BreadTalk",
       dist: "1.5 km",
       pickup: "18:00–20:00",
@@ -54,6 +64,7 @@ export default function ExplorePage() {
     },
     {
       name: "Chicken Salad Bowl",
+      img: ChicknSaladBowl,
       store: "SaladStop",
       dist: "3.1 km",
       pickup: "19:30–21:30",
@@ -64,6 +75,7 @@ export default function ExplorePage() {
     },
     {
       name: "Bento Box Lunch",
+      img: BentoBox,
       store: "HokBen",
       dist: "4.5 km",
       pickup: "20:00–22:00",
@@ -78,9 +90,10 @@ export default function ExplorePage() {
     <div className="customer-page min-h-screen bg-[#f5f8f1]">
       <NavbarConsumer activePage={activePage} setActivePage={setActivePage} cartCount={cartCount} />
       <main className="max-w-[1120px] mx-auto px-6 py-8">
-        <section className="mb-4">
-          <h1 className="text-4xl font-extrabold text-[#183326]">Simpan makanan, hemat uang</h1>
-          <p className="text-slate-500 mt-2">Temukan makanan lezat di sekitarmu dengan harga terjangkau.</p>
+        <section className="customer-welcome-panel mb-7">
+          <span className="customer-welcome-pill mb-4">Rescue good food, do good</span>
+          <h1 className="text-4xl font-extrabold">Simpan makanan, hemat uang</h1>
+          <p className="mt-2 max-w-2xl">Temukan makanan lezat di sekitarmu dengan harga lebih terjangkau, sekaligus bantu kurangi makanan terbuang.</p>
         </section>
 
         <section className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
@@ -111,7 +124,9 @@ export default function ExplorePage() {
         <section className="grid gap-5 xl:grid-cols-4">
           {items.map((item) => (
             <article key={item.name} className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
-              <div className="min-h-[160px] relative" style={{ background: item.color }}>
+              <div className="relative min-h-[190px] overflow-hidden" style={{ background: item.color }}>
+                <img src={item.img} alt={item.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 hover:scale-105" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-black/5" />
                 <span className={`absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-bold ${item.tag === 'GRATIS' ? 'bg-emerald-700 text-white' : 'bg-[#163d2b] text-white'}`}>{item.tag}</span>
               </div>
               <div className="p-4">
