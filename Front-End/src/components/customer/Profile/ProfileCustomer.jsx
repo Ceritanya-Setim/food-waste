@@ -2,12 +2,12 @@ import React, { useState } from 'react'
 
 const Avatar = () => (
   <div className="relative w-20 h-20 flex-shrink-0">
-    <div className="w-20 h-20 rounded-full overflow-hidden bg-teal-700 flex items-center justify-center">
+    <div className="w-20 h-20 rounded-full overflow-hidden bg-emerald-800 flex items-center justify-center">
       <svg viewBox="0 0 80 80" className="w-full h-full" fill="none">
-        <circle cx="40" cy="40" r="40" fill="#0f766e" />
-        <ellipse cx="40" cy="32" rx="13" ry="14" fill="#99f6e4" />
-        <ellipse cx="40" cy="70" rx="22" ry="18" fill="#99f6e4" />
-        <path d="M28 38 Q40 48 52 38" stroke="#0f766e" strokeWidth="2" fill="none" />
+        <circle cx="40" cy="40" r="40" fill="#163d2b" />
+        <ellipse cx="40" cy="32" rx="13" ry="14" fill="#ddf2c8" />
+        <ellipse cx="40" cy="70" rx="22" ry="18" fill="#ddf2c8" />
+        <path d="M28 38 Q40 48 52 38" stroke="#163d2b" strokeWidth="2" fill="none" />
       </svg>
     </div>
     <button className="absolute bottom-0 right-0 w-6 h-6 bg-gray-800 rounded-full flex items-center justify-center border-2 border-white hover:bg-[#20583d] transition-colors">
