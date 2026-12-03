@@ -21,9 +21,9 @@ export default function ImpactPage() {
   }, []);
 
   const stats = [
-    { label: "Paket makanan terselamatkan", value: impact ? number(impact.foods_saved) : "—", detail: "Jumlah item dari pesanan berstatus selesai" },
-    { label: "Pesanan selesai", value: impact ? number(impact.completed_orders) : "—", detail: "Total pesanan selesai di FoodSave" },
-    { label: "Estimasi uang dihemat", value: impact ? rupiah(impact.money_saved) : "—", detail: "Selisih harga normal dan harga surplus" },
+    { label: "Paket dalam pesanan tercatat", value: impact ? number(impact.foods_saved) : "—", detail: "Jumlah item pada pesanan yang tercatat berstatus completed" },
+    { label: "Pesanan tercatat", value: impact ? number(impact.completed_orders) : "—", detail: "Jumlah pesanan berstatus completed pada sistem" },
+    { label: "Estimasi penghematan tercatat", value: impact ? rupiah(impact.money_saved) : "—", detail: "Selisih harga normal dan harga surplus pada transaksi tercatat" },
   ];
 
   return (
@@ -33,7 +33,7 @@ export default function ImpactPage() {
         <header className="customer-welcome-panel mb-8">
           <span className="customer-welcome-pill mb-4">Small actions, shared impact</span>
           <h1 className="text-3xl font-extrabold tracking-tight text-[#163d2b] sm:text-4xl">Dampak FoodSave</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">Lihat kontribusi kolektif dari paket surplus yang berhasil dimanfaatkan melalui FoodSave.</p>
+          <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">Lihat ringkasan transaksi paket surplus yang tercatat di FoodSave.</p>
         </header>
 
         {loading && <div className="rounded-2xl border border-slate-100 bg-white p-8 text-center text-sm text-slate-500">Memuat data dampak...</div>}
@@ -51,8 +51,8 @@ export default function ImpactPage() {
               ))}
             </section>
             <section className="mt-6 rounded-3xl bg-[#163d2b] p-6 text-white sm:p-8">
-              <h2 className="text-xl font-extrabold">Dampak yang bisa dipertanggungjawabkan</h2>
-              <p className="mt-3 max-w-3xl text-sm leading-7 text-white/75">Angka di atas berasal dari data transaksi FoodSave yang berstatus selesai. FoodSave belum menampilkan konversi ke emisi, air, atau energi karena faktor perhitungannya belum tersedia untuk ditampilkan secara transparan.</p>
+              <h2 className="text-xl font-extrabold">Transparansi perhitungan</h2>
+              <p className="mt-3 max-w-3xl text-sm leading-7 text-white/75">Angka di atas berasal dari transaksi yang tercatat di sistem. Saat ini backend belum menyimpan konfirmasi pickup secara terpisah, sehingga angka ini belum dapat dianggap sebagai bukti bahwa semua paket sudah diambil. FoodSave juga belum menampilkan konversi ke emisi, air, atau energi karena faktor perhitungannya belum tersedia.</p>
             </section>
           </>
         )}
