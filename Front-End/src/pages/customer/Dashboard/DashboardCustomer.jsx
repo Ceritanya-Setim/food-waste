@@ -84,10 +84,10 @@ export default function DashboardPage() {
       <NavbarConsumer activePage={activePage} setActivePage={setActivePage} cartCount={cartCount} />
       {activePage === "dashboard" ? (
         <main className="max-w-[1120px] mx-auto px-6 py-8">
-          <section className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
+          <section className="customer-welcome-panel flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-7">
             <div>
-              <h1 className="text-4xl font-extrabold text-[#183326]">Halo, Elara</h1>
-              <p className="text-slate-500">Temukan makanan berkualitas dengan harga hemat hari ini.</p>
+              <div><span className="customer-welcome-pill mb-4">Small choices, big impact</span><h1 className="text-4xl font-extrabold">Halo, Elara</h1>
+              <p className="mt-2">Temukan makanan berkualitas dengan harga hemat hari ini, dan bantu bumi tetap lebih hijau.</p></div>
             </div>
             <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-emerald-50 text-emerald-700 font-bold uppercase text-xs">New</div>
           </section>
@@ -108,7 +108,7 @@ export default function DashboardPage() {
           <section className="mb-8">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h2 className="text-xl font-bold">Jelajahi Kategori</h2>
+                <h2 className="customer-section-title">Jelajahi Kategori</h2>
                 <p className="text-sm text-slate-500">Cari makanan favorit dengan cepat.</p>
               </div>
               <button className="px-3 py-2 rounded-full border border-gray-200 text-emerald-700 font-bold">Lihat Semua</button>
