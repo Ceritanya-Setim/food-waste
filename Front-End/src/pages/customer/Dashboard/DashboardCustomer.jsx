@@ -86,8 +86,9 @@ export default function DashboardPage() {
         <main className="max-w-[1120px] mx-auto px-6 py-8">
           <section className="customer-welcome-panel flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-7">
             <div>
-              <div><span className="customer-welcome-pill mb-4">Small choices, big impact</span><h1 className="text-4xl font-extrabold">Halo, Elara</h1>
-              <p className="mt-2">Temukan makanan berkualitas dengan harga hemat hari ini, dan bantu bumi tetap lebih hijau.</p></div>
+              <span className="customer-welcome-pill mb-4">Small choices, big impact</span>
+              <h1 className="text-4xl font-extrabold">Halo, Elara</h1>
+              <p className="mt-2">Temukan makanan berkualitas dengan harga hemat hari ini, dan bantu bumi tetap lebih hijau.</p>
             </div>
             <div className="customer-welcome-pill">New</div>
           </section>
