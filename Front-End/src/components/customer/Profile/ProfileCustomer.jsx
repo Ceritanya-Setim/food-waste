@@ -10,7 +10,7 @@ const Avatar = () => (
         <path d="M28 38 Q40 48 52 38" stroke="#0f766e" strokeWidth="2" fill="none" />
       </svg>
     </div>
-    <button className="absolute bottom-0 right-0 w-6 h-6 bg-gray-800 rounded-full flex items-center justify-center border-2 border-white hover:bg-gray-700 transition-colors">
+    <button className="absolute bottom-0 right-0 w-6 h-6 bg-gray-800 rounded-full flex items-center justify-center border-2 border-white hover:bg-[#20583d] transition-colors">
       <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.768-6.768a2 2 0 112.828 2.828L11.828 15.828A2 2 0 019 16.586V18h1.414a2 2 0 001.414-.586l6.768-6.768" />
       </svg>
@@ -82,12 +82,12 @@ export default function ProfileConsumer() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 px-4 py-10">
+    <div className="customer-page min-h-screen bg-[#f5f8f1] px-4 py-10">
       <div className="max-w-3xl mx-auto space-y-6">
 
         {/* Header */}
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 tracking-tight">Profile Saya</h1>
+          <h1 className="text-3xl font-bold text-[#183326] tracking-tight">Profile Saya</h1>
           <p className="text-gray-500 text-sm mt-1">Kelola informasi profile Anda</p>
         </div>
 
@@ -98,7 +98,7 @@ export default function ProfileConsumer() {
           <div className="flex items-center gap-4">
             <Avatar />
             <div>
-              <p className="text-lg font-bold text-gray-900">{form.nama || "Demo User"}</p>
+              <p className="text-lg font-bold text-[#183326]">{form.nama || "Demo User"}</p>
               <p className="text-xs text-gray-400 mt-0.5">Update terakhir: 24 Okt 2023</p>
             </div>
           </div>
@@ -175,7 +175,7 @@ export default function ProfileConsumer() {
           <div className="flex justify-end gap-3 pt-2">
             <button
               onClick={handleCancel}
-              className="px-5 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 transition"
+              className="px-5 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-700 hover:bg-[#f5f8f1] transition"
             >
               Batal
             </button>
@@ -184,7 +184,7 @@ export default function ProfileConsumer() {
               className={`px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
                 saved
                   ? "bg-green-600 text-white scale-95"
-                  : "bg-gray-900 text-white hover:bg-gray-700"
+                  : "bg-[#163d2b] text-white hover:bg-[#20583d]"
               }`}
             >
               {saved ? "✓ Tersimpan!" : "Simpan Perubahan"}
