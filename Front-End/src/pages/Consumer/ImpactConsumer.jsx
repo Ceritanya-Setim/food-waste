@@ -1,7 +1,7 @@
 import { useState } from "react";
-import NavbarConsumer from "../../components/Consumer/ConsumerNavbar/NavbarConsumer";
-import Footer from "../../components/Footer";
-import { TreeIcon, CarIcon, DropletIcon, BoltIcon, ArrowRightIcon } from "../../components/Icons";
+import NavbarConsumer from "../../../components/customer/Navbar/NavbarCustomer";
+import Footer from "../../../components/Footer";
+import { TreeIcon, CarIcon, DropletIcon, BoltIcon, ArrowRightIcon } from "../../../components/Icons";
 
 export default function ImpactPage() {
   const [activePage, setActivePage] = useState("impact");

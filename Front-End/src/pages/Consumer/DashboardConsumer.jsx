@@ -1,16 +1,16 @@
 import { useState } from "react";
-import NavbarConsumer from "../../components/Consumer/ConsumerNavbar/NavbarConsumer";
-import Footer from "../../components/Footer";
-import { SearchIcon, StarIcon, MapPinIcon, BoxIcon, ClockIcon } from "../../components/Icons";
-import AsianFoodImg from "../../assets/Consumer/Dashboard/AsianFoodThumbnail.png";
-import BakeryImg from "../../assets/Consumer/Dashboard/BakeryThumbnail.png";
-import BuffetsImg from "../../assets/Consumer/Dashboard/BuffetsThumbnail.png";
-import FastFoodImg from "../../assets/Consumer/Dashboard/FastFoodThumbnail.png";
-import GourmetDinnerSet from "../../assets/Consumer/Dashboard/Promo/GourmetDinnerSet.png";
-import MargheritaPizza from "../../assets/Consumer/Dashboard/Promo/MargheritaLargePizza.png";
-import PastryMixBox from "../../assets/Consumer/Dashboard/Promo/PastryMixBox.png";
-import ProfileConsumer from "../../components/Consumer/ProfileConsumer/ProfileConsumer";
-import CartFlow from "../../components/Consumer/ConsumerCart/ConsumerCart";
+import NavbarConsumer from "../../../components/customer/Navbar/NavbarCustomer";
+import Footer from "../../../components/Footer";
+import { SearchIcon, StarIcon, MapPinIcon, BoxIcon, ClockIcon } from "../../../components/Icons";
+import AsianFoodImg from "../../../assets/customer/Dashboard/AsianFoodThumbnail.png";
+import BakeryImg from "../../../assets/customer/Dashboard/BakeryThumbnail.png";
+import BuffetsImg from "../../../assets/customer/Dashboard/BuffetsThumbnail.png";
+import FastFoodImg from "../../../assets/customer/Dashboard/FastFoodThumbnail.png";
+import GourmetDinnerSet from "../../../assets/customer/Dashboard/Promo/GourmetDinnerSet.png";
+import MargheritaPizza from "../../../assets/customer/Dashboard/Promo/MargheritaLargePizza.png";
+import PastryMixBox from "../../../assets/customer/Dashboard/Promo/PastryMixBox.png";
+import ProfileConsumer from "../../../components/customer/Profile/ProfileCustomer";
+import CartFlow from "../../../components/customer/Cart/CartCustomer";
 
 const CategoryImage = ({ img, label, color }) => (
   <div className="relative rounded-2xl overflow-hidden min-h-[160px] shadow-lg" style={{ backgroundImage: `url(${img})`, backgroundSize: 'cover', backgroundPosition: 'center' }}>

@@ -1,7 +1,7 @@
 import { useState } from "react";
-import NavbarConsumer from "../../components/Consumer/ConsumerNavbar/NavbarConsumer";
-import Footer from "../../components/Footer";
-import { SearchIcon, FilterIcon, ChevronDownIcon } from "../../components/Icons";
+import NavbarConsumer from "../../../components/customer/Navbar/NavbarCustomer";
+import Footer from "../../../components/Footer";
+import { SearchIcon, FilterIcon, ChevronDownIcon } from "../../../components/Icons";
 
 
 export default function ExplorePage() {

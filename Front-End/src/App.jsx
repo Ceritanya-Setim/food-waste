@@ -3,13 +3,13 @@ import { useState } from "react";
 import { Login } from "./pages/LoginPage";
 import { Register } from "./pages/RegisterPage";
 import { PickRole } from "./pages/PickRole";
-import ConsumerDashboard from "./pages/Consumer/DashboardConsumer";
-import ExploreConsumer from "./pages/Consumer/ExploreConsumer";
+import ConsumerDashboard from "./pages/customer/Dashboard/DashboardCustomer";
+import ExploreConsumer from "./pages/customer/Explore/ExploreCustomer";
 import ExploreMerchant from "./pages/Merchant/ExploreMerchant";
-import ImpactConsumer from "./pages/Consumer/ImpactConsumer";
-import CartFlow from "./components/Consumer/ConsumerCart/ConsumerCart";
-import ProfileConsumer from "./components/Consumer/ProfileConsumer/ProfileConsumer";
-import NavbarConsumer from "./components/Consumer/ConsumerNavbar/NavbarConsumer";
+import ImpactConsumer from "./pages/customer/Impact/ImpactCustomer";
+import CartFlow from "./components/customer/Cart/CartCustomer";
+import ProfileConsumer from "./components/customer/Profile/ProfileCustomer";
+import NavbarConsumer from "./components/customer/Navbar/NavbarCustomer";
 import { MerchantDashboard } from "./pages/Merchant/MerchantDashboard";
 
 function ConsumerCartPage() {
