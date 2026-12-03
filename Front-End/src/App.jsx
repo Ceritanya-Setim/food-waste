@@ -10,6 +10,7 @@ import ImpactConsumer from "./pages/customer/Impact/ImpactCustomer";
 import CartFlow from "./components/customer/Cart/CartCustomer";
 import ProfileConsumer from "./components/customer/Profile/ProfileCustomer";
 import NavbarConsumer from "./components/customer/Navbar/NavbarCustomer";
+import CustomerFooter from "./components/customer/CustomerFooter";
 import { MerchantDashboard } from "./pages/Merchant/MerchantDashboard";
 
 function ConsumerCartPage() {
@@ -18,6 +19,7 @@ function ConsumerCartPage() {
     <div className="customer-page min-h-screen bg-[#f5f8f1]">
       <NavbarConsumer activePage={activePage} setActivePage={setActivePage} cartCount={0} />
       <CartFlow />
+      <CustomerFooter />
     </div>
   );
 }
@@ -28,6 +30,7 @@ function ConsumerProfilePage() {
     <div className="customer-page min-h-screen bg-[#f5f8f1]">
       <NavbarConsumer activePage={activePage} setActivePage={setActivePage} cartCount={0} />
       <ProfileConsumer />
+      <CustomerFooter />
     </div>
   );
 }
