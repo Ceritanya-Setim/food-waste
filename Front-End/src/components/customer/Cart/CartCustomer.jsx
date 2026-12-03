@@ -198,8 +198,9 @@ function CartPage({ cart, setCart, onCheckout }) {
     <div className="customer-page min-h-screen bg-[#f5f8f1] px-4 py-10">
       <div className="max-w-4xl mx-auto space-y-6">
 
-        <div>
-          <h1 className="text-3xl font-extrabold text-[#183326] tracking-tight">Keranjang & Pesanan</h1>
+        <div className="customer-welcome-panel">
+          <span className="customer-welcome-pill mb-4">Your food rescue basket</span>
+          <h1 className="text-3xl font-extrabold tracking-tight">Keranjang & Pesanan</h1>
           <p className="text-gray-500 text-sm mt-1">Kelola belanjaan dan histori pembelian Anda</p>
         </div>
 
