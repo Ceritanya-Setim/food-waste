@@ -15,7 +15,7 @@ import { MerchantDashboard } from "./pages/Merchant/MerchantDashboard";
 function ConsumerCartPage() {
   const [activePage, setActivePage] = useState("cart");
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="customer-page min-h-screen bg-[#f5f8f1]">
       <NavbarConsumer activePage={activePage} setActivePage={setActivePage} cartCount={0} />
       <CartFlow />
     </div>
@@ -25,7 +25,7 @@ function ConsumerCartPage() {
 function ConsumerProfilePage() {
   const [activePage, setActivePage] = useState("profile");
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="customer-page min-h-screen bg-[#f5f8f1]">
       <NavbarConsumer activePage={activePage} setActivePage={setActivePage} cartCount={0} />
       <ProfileConsumer />
     </div>
