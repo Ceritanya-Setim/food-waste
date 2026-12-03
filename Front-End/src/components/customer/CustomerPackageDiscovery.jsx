@@ -72,6 +72,22 @@ function PackageDetail({ item, onClose }) {
           </div>
         </div>
 
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-xl border border-slate-100 p-4">
+            <p className="text-xs text-slate-500">Kategori paket</p>
+            <p className="mt-1 text-sm font-bold text-[#163d2b]">Belum dicantumkan</p>
+          </div>
+          <div className="rounded-xl border border-slate-100 p-4">
+            <p className="text-xs text-slate-500">Jenis usaha merchant</p>
+            <p className="mt-1 text-sm font-bold text-[#163d2b]">{item.category || "Belum tersedia"}</p>
+          </div>
+          <div className="rounded-xl border border-slate-100 p-4 sm:col-span-2">
+            <p className="text-xs text-slate-500">Area merchant</p>
+            <p className="mt-1 text-sm font-bold text-[#163d2b]">{item.city || "Belum tersedia"}</p>
+            <p className="mt-1 text-xs leading-5 text-slate-500">Alamat pickup lengkap belum disediakan oleh endpoint Customer saat ini.</p>
+          </div>
+        </div>
+
         <div className="mt-5 space-y-3">
           <div>
             <h3 className="text-sm font-bold text-[#163d2b]">Keterangan merchant</h3>
