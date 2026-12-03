@@ -86,8 +86,9 @@ export default function ProfileConsumer() {
       <div className="max-w-3xl mx-auto space-y-6">
 
         {/* Header */}
-        <div>
-          <h1 className="text-3xl font-bold text-[#183326] tracking-tight">Profile Saya</h1>
+        <div className="customer-welcome-panel">
+          <span className="customer-welcome-pill mb-4">Your personal space</span>
+          <h1 className="text-3xl font-bold tracking-tight">Profile Saya</h1>
           <p className="text-gray-500 text-sm mt-1">Kelola informasi profile Anda</p>
         </div>
 
