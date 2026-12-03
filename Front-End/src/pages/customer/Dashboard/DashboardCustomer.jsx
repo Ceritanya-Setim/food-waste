@@ -89,7 +89,7 @@ export default function DashboardPage() {
               <div><span className="customer-welcome-pill mb-4">Small choices, big impact</span><h1 className="text-4xl font-extrabold">Halo, Elara</h1>
               <p className="mt-2">Temukan makanan berkualitas dengan harga hemat hari ini, dan bantu bumi tetap lebih hijau.</p></div>
             </div>
-            <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-emerald-50 text-emerald-700 font-bold uppercase text-xs">New</div>
+            <div className="customer-welcome-pill">New</div>
           </section>
 
           <div className="relative mb-4 max-w-[720px]">
