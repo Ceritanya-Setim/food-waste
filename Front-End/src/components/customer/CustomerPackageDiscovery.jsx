@@ -160,7 +160,7 @@ export default function CustomerPackageDiscovery({ limit, showFilters = true }) 
         </div>
         <label className="w-full sm:max-w-sm">
           <span className="sr-only">Cari paket atau merchant</span>
-          <input value={keyword} onChange={(event) => setKeyword(event.target.value)} placeholder="Cari paket atau merchant..." className="w-full rounded-full border border-slate-200 bg-white px-5 py-3 text-sm outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100" />
+          <input value={keyword} onChange={(event) => setKeyword(event.target.value)} placeholder="Cari nama paket atau keterangan..." className="w-full rounded-full border border-slate-200 bg-white px-5 py-3 text-sm outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100" />
         </label>
       </div>
 
