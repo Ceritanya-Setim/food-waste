@@ -24,8 +24,9 @@ export default function ImpactPage() {
     <div className="customer-page min-h-screen bg-[#f5f8f1]">
       <NavbarConsumer activePage={activePage} setActivePage={setActivePage} cartCount={cartCount} />
       <main className="max-w-[1120px] mx-auto px-6 py-8">
-        <header className="mb-8">
-          <h1 className="text-3xl font-extrabold text-[#183326]">Dampak Kamu untuk Lingkungan</h1>
+        <header className="customer-welcome-panel mb-8">
+          <span className="customer-welcome-pill mb-4">Your positive footprint</span>
+          <h1 className="text-3xl font-extrabold">Dampak Kamu untuk Lingkungan</h1>
           <p className="text-slate-500 mt-2">Lihat kontribusi kamu dalam mengurangi food waste dan membantu bumi.</p>
         </header>
 
@@ -73,7 +74,7 @@ export default function ImpactPage() {
               </div>
             </section>
 
-            <section className="bg-gradient-to-br from-slate-900 to-slate-700 rounded-2xl p-6 text-white">
+            <section className="bg-gradient-to-br from-[#163d2b] to-[#26734d] rounded-2xl p-6 text-white">
               <h3 className="text-2xl font-extrabold">Setiap Pesanan Berarti Untuk Bumi Kita</h3>
               <p className="mt-3 text-slate-200">Kamu telah berkontribusi mencegah 5.4kg metana dilepaskan ke atmosfer.</p>
               <button className="mt-4 px-4 py-2 rounded-full bg-emerald-700 text-white font-bold">Pelajari Metodologi Kami <ArrowRightIcon /></button>
