@@ -1,6 +1,6 @@
 import { useState } from "react";
 import NavbarConsumer from "../../../components/customer/Navbar/NavbarCustomer";
-import Footer from "../../../components/Footer";
+import CustomerFooter from "../../../components/customer/CustomerFooter";
 import { SearchIcon, StarIcon, MapPinIcon, BoxIcon, ClockIcon } from "../../../components/Icons";
 import AsianFoodImg from "../../../assets/customer/Dashboard/AsianFoodThumbnail.png";
 import BakeryImg from "../../../assets/customer/Dashboard/BakeryThumbnail.png";
@@ -80,16 +80,16 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="customer-page min-h-screen bg-[#f5f8f1]">
       <NavbarConsumer activePage={activePage} setActivePage={setActivePage} cartCount={cartCount} />
       {activePage === "dashboard" ? (
         <main className="max-w-[1120px] mx-auto px-6 py-8">
           <section className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
             <div>
-              <h1 className="text-4xl font-extrabold text-slate-900">Halo, Elara</h1>
+              <h1 className="text-4xl font-extrabold text-[#183326]">Halo, Elara</h1>
               <p className="text-slate-500">Temukan makanan berkualitas dengan harga hemat hari ini.</p>
             </div>
-            <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-emerald-50 text-emerald-600 font-bold uppercase text-xs">New</div>
+            <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-emerald-50 text-emerald-700 font-bold uppercase text-xs">New</div>
           </section>
 
           <div className="relative mb-4 max-w-[720px]">
@@ -99,7 +99,7 @@ export default function DashboardPage() {
 
           <div className="flex flex-wrap gap-3 mb-6">
             {filters.map((filter) => (
-              <button key={filter} type="button" onClick={() => setActiveFilter(filter)} className={`px-4 py-2 rounded-full font-semibold ${activeFilter === filter ? 'bg-emerald-600 text-white shadow-lg' : 'bg-white border border-gray-200 text-slate-700'}`}>
+              <button key={filter} type="button" onClick={() => setActiveFilter(filter)} className={`px-4 py-2 rounded-full font-semibold ${activeFilter === filter ? 'bg-emerald-700 text-white shadow-lg' : 'bg-white border border-gray-200 text-slate-700'}`}>
                 {filter}
               </button>
             ))}
@@ -111,7 +111,7 @@ export default function DashboardPage() {
                 <h2 className="text-xl font-bold">Jelajahi Kategori</h2>
                 <p className="text-sm text-slate-500">Cari makanan favorit dengan cepat.</p>
               </div>
-              <button className="px-3 py-2 rounded-full border border-gray-200 text-emerald-600 font-bold">Lihat Semua</button>
+              <button className="px-3 py-2 rounded-full border border-gray-200 text-emerald-700 font-bold">Lihat Semua</button>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
               {categories.map((category) => (
@@ -126,7 +126,7 @@ export default function DashboardPage() {
                 <h2 className="text-xl font-bold">Promo Spesial Hari Ini</h2>
                 <p className="text-sm text-slate-500">Jangan lewatkan penawaran terbaik hari ini.</p>
               </div>
-              <button className="px-3 py-2 rounded-full border border-gray-200 text-emerald-600 font-bold">Lihat Semua</button>
+              <button className="px-3 py-2 rounded-full border border-gray-200 text-emerald-700 font-bold">Lihat Semua</button>
             </div>
             <div className="grid gap-5 xl:grid-cols-3">
               {promos.map((item) => (
@@ -147,10 +147,10 @@ export default function DashboardPage() {
                     <div className="grid gap-3">
                       <div className="flex items-baseline justify-between">
                         <div>
-                          <div className="text-2xl font-extrabold text-emerald-600">{item.price}</div>
+                          <div className="text-2xl font-extrabold text-emerald-700">{item.price}</div>
                           <div className="text-sm text-slate-400 line-through">{item.original}</div>
                         </div>
-                        <button type="button" onClick={() => setCartCount((c) => c + 1)} className="px-4 py-2 rounded-full bg-slate-900 text-white font-bold">Pesan Sekarang</button>
+                        <button type="button" onClick={() => setCartCount((c) => c + 1)} className="px-4 py-2 rounded-full bg-[#163d2b] text-white font-bold">Pesan Sekarang</button>
                       </div>
                       <div className="grid grid-cols-2 text-sm text-slate-500 gap-2">
                         <span className="flex items-center gap-2"><BoxIcon /> {item.stock}</span>
@@ -168,7 +168,7 @@ export default function DashboardPage() {
       ) : activePage === "profile" ? (
         <ProfileConsumer />
       ) : null}
-      <Footer />
+      <CustomerFooter />
     </div>
   );
 }
