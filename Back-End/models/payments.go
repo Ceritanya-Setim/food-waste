@@ -33,7 +33,7 @@ type Payments struct {
 	ProviderTransactionID *string `gorm:"type:varchar(255)"`
 	ProviderReference *string `gorm:"type:varchar(255)"`
 	PaymentDeadline *time.Time
-	PaidAt *time.Time
+	PaidAt time.Time `gorm:"default:null"`
 	FailedAt *time.Time
 	ExpiredAt *time.Time
 	RefundedAt *time.Time
