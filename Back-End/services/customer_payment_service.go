@@ -136,6 +136,72 @@ func CreateCustomerPayment(userID, orderID string) (dto.CustomerPaymentResponse,
 	return paymentResponse(payment), nil
 }
 
+
+ // CancelCustomerOrder cancels an unpaid order and releases its reserved stock.
+ // If a Midtrans Snap transaction exists, it is cancelled with Midtrans first.
+func CancelCustomerOrder(userID, orderID string) error {
+	var order models.Order
+	if err := database.DB.Where("id = ? AND user_id = ?", orderID, userID).First(&order).Error; err != nil {
+		return errors.New("order not found")
+	}
+	if order.Status != models.OrderPendingPayment {
+		return errors.New("only unpaid orders can be cancelled")
+	}
+
+	var payment models.Payments
+	paymentErr := database.DB.Where("order_id = ? AND payment_provider = ? AND payment_status = ?",
+		order.ID, midtransProvider, models.StatusPending).
+		Order("created_at DESC").First(&payment).Error
+	if paymentErr != nil && !errors.Is(paymentErr, gorm.ErrRecordNotFound) {
+		return errors.New("failed to inspect payment")
+	}
+	if paymentErr == nil && payment.ProviderReference != nil && *payment.ProviderReference != "" {
+		serverKey := strings.TrimSpace(os.Getenv("MIDTRANS_SERVER_KEY"))
+		if serverKey == "" {
+			return errors.New("payment provider is not configured; order was not cancelled")
+		}
+		var client coreapi.Client
+		client.New(serverKey, midtransEnvironment())
+		cancelResponse, cancelErr := client.CancelTransaction(*payment.ProviderReference)
+		if cancelErr != nil || cancelResponse == nil || cancelResponse.TransactionStatus != "cancel" {
+			return errors.New("Midtrans could not cancel the payment; order was not cancelled")
+		}
+	}
+
+	return database.DB.Transaction(func(tx *gorm.DB) error {
+		var lockedOrder models.Order
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
+			Where("id = ? AND user_id = ?", orderID, userID).First(&lockedOrder).Error; err != nil {
+			return errors.New("order not found")
+		}
+		if lockedOrder.Status == models.OrderCancelled {
+			return nil
+		}
+		if lockedOrder.Status != models.OrderPendingPayment {
+			return errors.New("order status changed; refresh your order history")
+		}
+		now := time.Now()
+		if err := restoreOrderReservation(tx, lockedOrder.ID, now); err != nil {
+			return err
+		}
+		reason := "customer_cancelled"
+		lockedOrder.Status = models.OrderCancelled
+		lockedOrder.CancelledAt = &now
+		lockedOrder.CancellationReason = &reason
+		if err := tx.Save(&lockedOrder).Error; err != nil {
+			return err
+		}
+		if paymentErr == nil {
+			if err := tx.Model(&models.Payments{}).
+				Where("id = ? AND payment_status = ?", payment.ID, models.StatusPending).
+				Updates(map[string]interface{}{"payment_status": models.PaymentStatusExpired, "expired_at": now}).Error; err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
 func GetCustomerPayment(userID, orderID string) (dto.CustomerPaymentResponse, error) {
 	var payment models.Payments
 	err := database.DB.
@@ -242,6 +308,19 @@ func HandleMidtransNotification(notification dto.MidtransNotification) error {
 		case "cancel", "expire":
 			payment.PaymentStatus = models.PaymentStatusExpired
 			payment.ExpiredAt = &now
+			if order.Status == models.OrderPendingPayment {
+				if err := restoreOrderReservation(tx, order.ID, now); err != nil {
+					return err
+				}
+				if gatewayStatus.TransactionStatus == "cancel" {
+					order.Status = models.OrderCancelled
+					order.CancelledAt = &now
+					reason := "payment_cancelled"
+					order.CancellationReason = &reason
+				} else {
+					order.Status = models.OrderExpired
+				}
+			}
 		case "refund":
 			payment.PaymentStatus = models.PaymentStatusRefunded
 			payment.RefundedAt = &now

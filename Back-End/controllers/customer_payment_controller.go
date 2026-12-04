@@ -43,3 +43,12 @@ func MidtransWebhook(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, gin.H{"message": "notification processed"})
 }
+
+func CancelCustomerOrder(c *gin.Context) {
+	userID := c.MustGet("user_id").(string)
+	if err := services.CancelCustomerOrder(userID, c.Param("id")); err != nil {
+		utils.ErrorResponse(c, http.StatusBadRequest, err.Error())
+		return
+	}
+	utils.SuccessResponse(c, http.StatusOK, "Order cancelled successfully", nil)
+}

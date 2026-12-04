@@ -49,6 +49,22 @@ function OrderDetail({ order, onClose, onRefresh }) {
 
   useEffect(() => { load(); }, [order.order_id]);
 
+  const cancelOrder = async () => {
+    if (!window.confirm("Batalkan pesanan ini? Stok akan dilepas dan pembayaran yang masih pending akan dibatalkan.")) return;
+    setBusy(true);
+    setError("");
+    try {
+      await customerAPI.cancelOrder(order.order_id);
+      setNotice("Pesanan berhasil dibatalkan.");
+      await load();
+      onRefresh();
+    } catch (err) {
+      setError(err.message || "Pesanan belum dapat dibatalkan.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const continuePayment = async () => {
     setBusy(true);
     setError("");
@@ -117,6 +133,7 @@ function OrderDetail({ order, onClose, onRefresh }) {
               <p className="mt-1 text-sm text-amber-800">{formatDate(detail.payment_deadline)}</p>
               {payment?.status && <p className="mt-1 text-xs text-amber-800">Status pembayaran: {payment.status}</p>}
               <button type="button" disabled={busy} onClick={continuePayment} className="mt-3 rounded-full bg-[#163d2b] px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">{busy ? "Membuka pembayaran..." : "Lanjutkan pembayaran"}</button>
+              <button type="button" disabled={busy} onClick={cancelOrder} className="ml-2 mt-3 rounded-full border border-red-200 px-5 py-2.5 text-sm font-bold text-red-700 disabled:opacity-50">Batalkan pesanan</button>
             </div>
           </>}
 

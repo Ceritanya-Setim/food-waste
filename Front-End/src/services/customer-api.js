@@ -87,6 +87,8 @@ export const customerAPI = {
     customerRequest(`/customer/order/${encodeURIComponent(orderId)}`),
   createPayment: (orderId) =>
     customerRequest(`/customer/order/${encodeURIComponent(orderId)}/payment`, { method: "POST" }),
+  cancelOrder: (orderId) =>
+    customerRequest(`/customer/order/${encodeURIComponent(orderId)}/cancel`, { method: "POST" }),
   getPayment: (orderId) =>
     customerRequest(`/customer/order/${encodeURIComponent(orderId)}/payment`),
   createReview: (orderId, itemId, payload) =>

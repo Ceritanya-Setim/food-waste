@@ -51,6 +51,7 @@ func SetupRoutes(r *gin.Engine) {
 				orders.GET("/history", controllers.GetOrderHistory)
 				orders.GET("/:id", controllers.GetCustomerOrderDetail)
 				orders.POST("/:id/payment", controllers.CreateCustomerPayment)
+				orders.POST("/:id/cancel", controllers.CancelCustomerOrder)
 				orders.GET("/:id/payment", controllers.GetCustomerPayment)
 				orders.POST("/:id/items/:itemId/review", controllers.CreateCustomerReview)
 			}
