@@ -45,7 +45,7 @@ func FindSurplusFoods(req dto.SurplusFoodRequest) ([]models.SurplusFood, error) 
 			Order("COALESCE(AVG(reviews.rating), 0) DESC, COUNT(reviews.id) DESC")
 	case "closest":
 		if req.Lat >= -90 && req.Lat <= 90 && req.Lon >= -180 && req.Lon <= 180 && (req.Lat != 0 || req.Lon != 0) {
-			query = query.Order(clause.Expr{SQL: "POWER(business_locations.latitude - ?, 2) + POWER(business_locations.longitude - ?, 2)", Vars: []interface{}{req.Lat, req.Lon}})
+			query = query.Order(clause.Expr{SQL: "6371 * 2 * ASIN(SQRT(POWER(SIN(RADIANS(business_locations.latitude - ?) / 2), 2) + COS(RADIANS(?)) * COS(RADIANS(business_locations.latitude)) * POWER(SIN(RADIANS(business_locations.longitude - ?) / 2), 2)))", Vars: []interface{}{req.Lat, req.Lat, req.Lon}})
 		}
 	}
 
