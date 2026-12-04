@@ -164,6 +164,7 @@ func CreateOrder(
 		packageName := food.Title
 		packageCategory := string(food.PackageCategory)
 		unitPrice := food.DiscountPrice
+		originalPrice := food.OriginalPrice
 		orderItems = append(orderItems, models.OrderItem{
 			SurplusFoodID: food.ID,
 			Quantity: item.Quantity,
@@ -172,6 +173,7 @@ func CreateOrder(
 			PackageNameSnapshot: &packageName,
 			PackageCategorySnapshot: &packageCategory,
 			UnitPriceSnapshot: &unitPrice,
+			OriginalPriceSnapshot: &originalPrice,
 		})
 
 		food.QuantityRemaining -= item.Quantity
