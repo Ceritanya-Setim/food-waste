@@ -69,7 +69,7 @@ function OrderDetail({ order, onClose, onRefresh }) {
     setBusy(true);
     setError("");
     try {
-      const current = payment?.redirect_url ? payment : await customerAPI.createPayment(order.order_id);
+      const current = payment?.status === "pending" && payment?.redirect_url ? payment : await customerAPI.createPayment(order.order_id);
       if (!current.redirect_url) throw new Error("Tautan pembayaran belum tersedia. Coba beberapa saat lagi.");
       window.location.assign(current.redirect_url);
     } catch (err) {
