@@ -46,7 +46,7 @@ func GetImpactStats() (
 			COALESCE(
 				SUM(
 					(
-						surplus_foods.original_price
+						COALESCE(order_items.original_price_snapshot, surplus_foods.original_price)
 						-
 						order_items.price_per_item
 					)
