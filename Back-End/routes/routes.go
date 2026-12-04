@@ -31,6 +31,10 @@ func SetupRoutes(r *gin.Engine) {
 	r.GET("/surplus-food/:id", controllers.GetFoodDetailController)
 	r.GET("/explore", controllers.GetExplore)
 
+	// Provider notifications are verified server-to-server before any order
+	// or payment state is changed.
+	r.POST("/payments/midtrans/webhook", controllers.MidtransWebhook)
+
 	protected := r.Group("/")
 	protected.Use(middlewares.AuthMiddleware())
 	{
@@ -46,6 +50,8 @@ func SetupRoutes(r *gin.Engine) {
 				orders.POST("/", controllers.CreateOrder)
 				orders.GET("/history", controllers.GetOrderHistory)
 				orders.GET("/:id", controllers.GetCustomerOrderDetail)
+				orders.POST("/:id/payment", controllers.CreateCustomerPayment)
+				orders.GET("/:id/payment", controllers.GetCustomerPayment)
 				orders.POST("/:id/items/:itemId/review", controllers.CreateCustomerReview)
 			}
 		}

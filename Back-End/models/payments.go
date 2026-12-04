@@ -32,6 +32,8 @@ type Payments struct {
 	PaymentProvider *string `gorm:"type:varchar(50)"`
 	ProviderTransactionID *string `gorm:"type:varchar(255)"`
 	ProviderReference *string `gorm:"type:varchar(255)"`
+	PaymentToken *string `gorm:"type:text"`
+	PaymentURL *string `gorm:"type:text"`
 	PaymentDeadline *time.Time
 	PaidAt time.Time `gorm:"default:null"`
 	FailedAt *time.Time
