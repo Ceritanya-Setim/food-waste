@@ -6,8 +6,11 @@ import (
 	"backend/repositories"
 	"errors"
 	"fmt"
-	"math/rand"
+	"sort"
 	"time"
+	"strings"
+
+	"github.com/google/uuid"
 )
 
 func GetOrderHistory(
@@ -89,179 +92,124 @@ func CreateOrder(
 	userID string,
 	req dto.OrderRequest,
 ) (dto.OrderResponse, error) {
+	if len(req.Items) == 0 {
+		return dto.OrderResponse{}, errors.New("at least one package is required")
+	}
 
 	tx := repositories.BeginTransaction()
+	if tx.Error != nil {
+		return dto.OrderResponse{}, errors.New("failed to start order transaction")
+	}
+	defer tx.Rollback()
 
+	now := time.Now()
 	totalPrice := 0
 	totalItems := 0
+	var pickupStart time.Time
+	var pickupEnd time.Time
+	orderItems := make([]models.OrderItem, 0, len(req.Items))
+	seen := make(map[string]bool)
 
-	var pickupTime time.Time
+	// Sort package IDs to reduce the chance of deadlocks when two checkouts
+	// reserve overlapping packages at the same time.
+	items := append([]dto.OrderItemRequest(nil), req.Items...)
+	sort.Slice(items, func(i, j int) bool {
+		return items[i].SurplusFoodID < items[j].SurplusFoodID
+	})
 
-	orderItems := []models.OrderItem{}
+	for _, item := range items {
+		if item.Quantity < 1 {
+			return dto.OrderResponse{}, errors.New("package quantity must be at least one")
+		}
+		if seen[item.SurplusFoodID] {
+			return dto.OrderResponse{}, errors.New("duplicate package IDs are not allowed in one checkout")
+		}
+		seen[item.SurplusFoodID] = true
 
-	for _, item := range req.Items {
-
-		food, err := repositories.
-			FindSurplusFoodByID(
-				tx,
-				item.SurplusFoodID,
-			)
-
+		food, err := repositories.FindSurplusFoodByIDForUpdate(tx, item.SurplusFoodID)
 		if err != nil {
-
-			tx.Rollback()
-
-			return dto.OrderResponse{},
-				errors.New(
-					"surplus food not found",
-				)
+			return dto.OrderResponse{}, errors.New("surplus food not found")
+		}
+		if food.BusinessLocationID != req.BusinessLocationID {
+			return dto.OrderResponse{}, errors.New("all packages must come from the same Merchant location")
+		}
+		if food.Status != models.StatusActive || food.QuantityRemaining < item.Quantity {
+			return dto.OrderResponse{}, fmt.Errorf("%s is not available in the requested quantity", food.Title)
+		}
+		if !food.ExpiryTime.After(now) || !food.PickupEndTime.After(now) {
+			return dto.OrderResponse{}, fmt.Errorf("%s is expired or its pickup window has ended", food.Title)
 		}
 
-		if pickupTime.IsZero() {
-			pickupTime = food.PickupEndTime
+		if pickupStart.IsZero() || food.PickupStartTime.After(pickupStart) {
+			pickupStart = food.PickupStartTime
+		}
+		if pickupEnd.IsZero() || food.PickupEndTime.Before(pickupEnd) {
+			pickupEnd = food.PickupEndTime
 		}
 
-		if food.BusinessLocationID !=
-			req.BusinessLocationID {
-
-			tx.Rollback()
-
-			return dto.OrderResponse{},
-				errors.New(
-					"all foods must come from same business location",
-				)
-		}
-
-		if food.Status != models.StatusActive {
-
-			tx.Rollback()
-
-			return dto.OrderResponse{},
-				fmt.Errorf("%s is not available", food.Title)
-		}
-
-		if food.ExpiryTime.Before(
-			time.Now(),
-		) {
-
-			tx.Rollback()
-
-			return dto.OrderResponse{},
-				fmt.Errorf("%s already expired", food.Title)
-		}
-
-		if food.QuantityRemaining <
-			item.Quantity {
-
-			tx.Rollback()
-
-			return dto.OrderResponse{},
-				fmt.Errorf("not enough stock for %s", food.Title)
-		}
-
-		subtotal :=
-			food.DiscountPrice *
-				item.Quantity
-
+		subtotal := food.DiscountPrice * item.Quantity
 		totalPrice += subtotal
 		totalItems += item.Quantity
 
-		orderItems = append(
-			orderItems,
-			models.OrderItem{
-				SurplusFoodID: food.ID,
-				Quantity:      item.Quantity,
-				PricePerItem:  food.DiscountPrice,
-				Subtotal:      subtotal,
-			},
-		)
+		packageName := food.Title
+		packageCategory := string(food.PackageCategory)
+		unitPrice := food.DiscountPrice
+		orderItems = append(orderItems, models.OrderItem{
+			SurplusFoodID: food.ID,
+			Quantity: item.Quantity,
+			PricePerItem: food.DiscountPrice,
+			Subtotal: subtotal,
+			PackageNameSnapshot: &packageName,
+			PackageCategorySnapshot: &packageCategory,
+			UnitPriceSnapshot: &unitPrice,
+		})
 
-		food.QuantityRemaining -=
-			item.Quantity
-
+		food.QuantityRemaining -= item.Quantity
 		if food.QuantityRemaining == 0 {
-
-			food.Status =
-				models.StatusSoldOut
+			food.Status = models.StatusSoldOut
 		}
-
-		if err := repositories.
-			UpdateSurplusFood(
-				&food,
-			); err != nil {
-
-			tx.Rollback()
-
-			return dto.OrderResponse{},
-				errors.New(
-					"failed to update stock",
-				)
+		if err := repositories.UpdateSurplusFoodTx(tx, &food); err != nil {
+			return dto.OrderResponse{}, errors.New("failed to reserve package stock")
 		}
 	}
 
-	pickupCode := fmt.Sprintf(
-		"PICKUP-%06d",
-		rand.Intn(1000000),
-	)
+	if !pickupEnd.After(pickupStart) {
+		return dto.OrderResponse{}, errors.New("selected packages do not share a valid pickup window")
+	}
 
+	pickupDeadline := pickupEnd
+	paymentDeadline := now.Add(15 * time.Minute)
 	order := models.Order{
-		UserID:             userID,
+		UserID: userID,
 		BusinessLocationID: req.BusinessLocationID,
-		TotalPrice:         totalPrice,
-		Status:             models.OrderCompleted,
-		PickupCode:         pickupCode,
-		OrderTime:          time.Now(),
-		PickupTime:         pickupTime,
+		TotalPrice: totalPrice,
+		Status: models.OrderPendingPayment,
+		PickupCode: "PICKUP-" + strings.ToUpper(uuid.NewString()[:8]),
+		OrderTime: now,
+		PickupTime: pickupStart,
+		PaymentDeadline: &paymentDeadline,
+		PickupDeadline: &pickupDeadline,
 	}
-
-	if err := repositories.
-		CreateOrder(
-			tx,
-			&order,
-		); err != nil {
-
-		tx.Rollback()
-
-		return dto.OrderResponse{},
-			errors.New(
-				"failed to create order",
-			)
+	if err := repositories.CreateOrder(tx, &order); err != nil {
+		return dto.OrderResponse{}, errors.New("failed to create order")
 	}
-
 	for i := range orderItems {
 		orderItems[i].OrderID = order.ID
 	}
-
-	if err := repositories.
-		CreateOrderItems(
-			tx,
-			&orderItems,
-		); err != nil {
-
-		tx.Rollback()
-
-		return dto.OrderResponse{},
-			errors.New(
-				"failed to create order items",
-			)
+	if err := repositories.CreateOrderItems(tx, &orderItems); err != nil {
+		return dto.OrderResponse{}, errors.New("failed to create order items")
 	}
-
 	if err := tx.Commit().Error; err != nil {
-
-		tx.Rollback()
-
-		return dto.OrderResponse{},
-			errors.New(
-				"failed to commit transaction",
-			)
+		return dto.OrderResponse{}, errors.New("failed to commit order transaction")
 	}
 
 	return dto.OrderResponse{
-		OrderID:    order.ID,
+		OrderID: order.ID,
 		PickupCode: order.PickupCode,
 		TotalPrice: order.TotalPrice,
-		Status:     string(order.Status),
+		Status: string(order.Status),
 		TotalItems: totalItems,
+		PaymentDeadline: paymentDeadline,
 	}, nil
 }
 
