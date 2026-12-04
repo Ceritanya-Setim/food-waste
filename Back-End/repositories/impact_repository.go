@@ -32,7 +32,7 @@ func GetImpactStats() (
 		`).
 		Where(
 			"orders.status = ?",
-			models.OrderCompleted,
+			models.OrderPickedUp,
 		).
 		Scan(&stats.FoodsSaved).
 		Error; err != nil {
@@ -67,7 +67,7 @@ func GetImpactStats() (
 		`).
 		Where(
 			"orders.status = ?",
-			models.OrderCompleted,
+			models.OrderPickedUp,
 		).
 		Scan(&stats.MoneySaved).
 		Error; err != nil {
@@ -81,7 +81,7 @@ func GetImpactStats() (
 		Table("orders").
 		Where(
 			"status = ?",
-			models.OrderCompleted,
+			models.OrderPickedUp,
 		).
 		Count(&completedOrders).
 		Error; err != nil {
