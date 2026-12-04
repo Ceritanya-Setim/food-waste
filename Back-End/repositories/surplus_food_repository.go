@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 func FindSurplusFoods(req dto.SurplusFoodRequest) ([]models.SurplusFood, error) {
@@ -44,7 +45,7 @@ func FindSurplusFoods(req dto.SurplusFoodRequest) ([]models.SurplusFood, error) 
 			Order("COALESCE(AVG(reviews.rating), 0) DESC, COUNT(reviews.id) DESC")
 	case "closest":
 		if req.Lat >= -90 && req.Lat <= 90 && req.Lon >= -180 && req.Lon <= 180 && (req.Lat != 0 || req.Lon != 0) {
-			query = query.Order("POWER(business_locations.latitude - ?, 2) + POWER(business_locations.longitude - ?, 2)", req.Lat, req.Lon)
+			query = query.Order(clause.Expr{SQL: "POWER(business_locations.latitude - ?, 2) + POWER(business_locations.longitude - ?, 2)", Vars: []interface{}{req.Lat, req.Lon}})
 		}
 	}
 
