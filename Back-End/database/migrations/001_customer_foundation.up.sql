@@ -16,7 +16,8 @@ ALTER TABLE public.orders
 ALTER TABLE public.order_items
     ADD COLUMN IF NOT EXISTS package_name_snapshot varchar(255),
     ADD COLUMN IF NOT EXISTS package_category_snapshot varchar(50),
-    ADD COLUMN IF NOT EXISTS unit_price_snapshot integer;
+    ADD COLUMN IF NOT EXISTS unit_price_snapshot integer,
+    ADD COLUMN IF NOT EXISTS original_price_snapshot integer;
 
 ALTER TABLE public.payments
     ADD COLUMN IF NOT EXISTS payment_provider varchar(50),
