@@ -17,6 +17,7 @@ ALTER TABLE public.payments
     DROP COLUMN IF EXISTS payment_provider;
 
 ALTER TABLE public.order_items
+    DROP COLUMN IF EXISTS original_price_snapshot,
     DROP COLUMN IF EXISTS unit_price_snapshot,
     DROP COLUMN IF EXISTS package_category_snapshot,
     DROP COLUMN IF EXISTS package_name_snapshot;
