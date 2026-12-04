@@ -62,7 +62,7 @@ func GetOrderHistoryStats(
 		).
 		Where(
 			"status = ?",
-			models.OrderCompleted,
+			models.OrderPickedUp,
 		).
 		Count(&completedOrders).
 		Error; err != nil {
