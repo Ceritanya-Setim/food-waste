@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 type OrderHistoryStats struct {
@@ -238,4 +239,14 @@ func GetNotificationsByMerchantOwner(
 	}
 
 	return notifications, nil
+}
+
+
+// FindSurplusFoodByIDForUpdate locks a package row for safe Customer stock reservation.
+func FindSurplusFoodByIDForUpdate(tx *gorm.DB, foodID string) (models.SurplusFood, error) {
+	var food models.SurplusFood
+	err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
+		Where("id = ?", foodID).
+		First(&food).Error
+	return food, err
 }
