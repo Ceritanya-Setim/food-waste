@@ -5,25 +5,36 @@ import "time"
 type PaymentMethod string
 
 const (
-	MethodGopay        PaymentMethod = "gopay"
-	MethodDana         PaymentMethod = "dana"
+	MethodGopay PaymentMethod = "gopay"
+	MethodDana PaymentMethod = "dana"
 	MethodBankTransfer PaymentMethod = "bank_transfer"
+	MethodMidtrans PaymentMethod = "midtrans"
+	MethodXendit PaymentMethod = "xendit"
 )
 
 type PaymentStatus string
 
 const (
 	StatusPending PaymentStatus = "pending"
-	StatusSuccess PaymentStatus = "status"
-	StatusFailed  PaymentStatus = "failed"
+	StatusSuccess PaymentStatus = "success"
+	StatusFailed PaymentStatus = "failed"
+	StatusExpired PaymentStatus = "expired"
+	StatusRefunded PaymentStatus = "refunded"
 )
 
 type Payments struct {
 	BaseModel
-	OrderID              string        `gorm:"type:uuid; not null"`
-	Order                Order         `gorm:"foregnKey:OrderID;references:ID"`
-	PaymentMethod        PaymentMethod `gorm:"type:varchar(50);not null"`
-	PaymentStatus        PaymentStatus `gorm:"type:varchar(50);not null"`
-	TransactionReference string        `gorm:"type:varchar(255);not null"`
-	PaidAt               time.Time     `gorm:"default:null"`
+	OrderID string `gorm:"type:uuid;not null"`
+	Order Order `gorm:"foreignKey:OrderID;references:ID"`
+	PaymentMethod PaymentMethod `gorm:"type:varchar(50);not null"`
+	PaymentStatus PaymentStatus `gorm:"type:varchar(50);not null"`
+	TransactionReference string `gorm:"type:varchar(255);not null"`
+	PaymentProvider *string `gorm:"type:varchar(50)"`
+	ProviderTransactionID *string `gorm:"type:varchar(255)"`
+	ProviderReference *string `gorm:"type:varchar(255)"`
+	PaymentDeadline *time.Time
+	PaidAt *time.Time
+	FailedAt *time.Time
+	ExpiredAt *time.Time
+	RefundedAt *time.Time
 }
