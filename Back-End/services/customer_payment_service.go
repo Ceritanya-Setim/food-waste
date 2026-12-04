@@ -205,6 +205,20 @@ func HandleMidtransNotification(notification dto.MidtransNotification) error {
 			return errors.New("payment amount does not match order total")
 		}
 
+		// Ignore stale non-terminal notifications after a payment has succeeded.
+		// A later refund notification is still allowed to move the payment forward.
+		if payment.PaymentStatus == models.StatusSuccess &&
+			(gatewayStatus.TransactionStatus == "pending" ||
+				gatewayStatus.TransactionStatus == "deny" ||
+				gatewayStatus.TransactionStatus == "failure" ||
+				gatewayStatus.TransactionStatus == "cancel" ||
+				gatewayStatus.TransactionStatus == "expire") {
+			return nil
+		}
+		if payment.PaymentStatus == models.PaymentStatusRefunded {
+			return nil
+		}
+
 		now := time.Now()
 		if gatewayStatus.TransactionID != "" {
 			transactionID := gatewayStatus.TransactionID
