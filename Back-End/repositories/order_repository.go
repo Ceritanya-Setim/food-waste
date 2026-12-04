@@ -90,8 +90,8 @@ func GetOrderHistoryStats(
 			userID,
 		).
 		Where(
-			"status = ?",
-			models.OrderPaid,
+			"status IN ?",
+			[]models.OrderStatus{models.OrderPaid, models.OrderReadyForPickup, models.OrderPickedUp},
 		).
 		Scan(&spending).
 		Error; err != nil {
