@@ -22,9 +22,15 @@ func GetOrderHistory(
 ) {
 
 	validStatus := map[string]bool{
-		"all":       true,
-		"completed": true,
+		"all": true,
+		"completed": true, // Legacy UI filter; maps to confirmed pickup.
+		"picked_up": true,
+		"pending_payment": true,
+		"paid": true,
+		"ready_for_pickup": true,
 		"cancelled": true,
+		"expired": true,
+		"refunded": true,
 	}
 
 	if req.Status != "" &&
@@ -46,10 +52,14 @@ func GetOrderHistory(
 			err
 	}
 
+	statusFilter := req.Status
+	if statusFilter == "completed" {
+		statusFilter = "picked_up"
+	}
 	rows, err :=
 		repositories.GetOrderHistoryRows(
 			userID,
-			req.Status,
+			statusFilter,
 		)
 
 	if err != nil {
