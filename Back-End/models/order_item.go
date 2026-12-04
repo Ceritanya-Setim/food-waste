@@ -11,6 +11,6 @@ type OrderItem struct {
 	Subtotal int `gorm:"not null"`
 	PackageNameSnapshot *string `gorm:"type:varchar(255)"`
 	PackageCategorySnapshot *string `gorm:"type:varchar(50)"`
-	UnitPriceSnapshot *int `gorm:""`
+	UnitPriceSnapshot *int
 	OriginalPriceSnapshot *int
 }
