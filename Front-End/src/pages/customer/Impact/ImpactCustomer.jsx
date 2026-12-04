@@ -21,8 +21,8 @@ export default function ImpactPage() {
   }, []);
 
   const stats = [
-    { label: "Paket dalam pesanan tercatat", value: impact ? number(impact.foods_saved) : "—", detail: "Jumlah item pada pesanan yang tercatat berstatus completed" },
-    { label: "Pesanan tercatat", value: impact ? number(impact.completed_orders) : "—", detail: "Jumlah pesanan berstatus completed pada sistem" },
+    { label: "Paket dalam pesanan tercatat", value: impact ? number(impact.foods_saved) : "—", detail: "Jumlah item pada pesanan yang tercatat berstatus picked_up" },
+    { label: "Pesanan tercatat", value: impact ? number(impact.completed_orders) : "—", detail: "Jumlah pesanan dengan pickup yang sudah dikonfirmasi" },
     { label: "Estimasi penghematan tercatat", value: impact ? rupiah(impact.money_saved) : "—", detail: "Selisih harga normal dan harga surplus pada transaksi tercatat" },
   ];
 

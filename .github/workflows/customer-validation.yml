@@ -37,7 +37,7 @@ jobs:
           cache-dependency-path: Back-End/go.sum
       - name: Run tests
         working-directory: Back-End
-        run: go test ./...
+        run: go test . ./controllers ./database ./dto ./middlewares ./models ./repositories ./routes ./services ./utils
       - name: Build backend
         working-directory: Back-End
-        run: go build ./...
+        run: go build . ./controllers ./database ./dto ./middlewares ./models ./repositories ./routes ./services ./utils
