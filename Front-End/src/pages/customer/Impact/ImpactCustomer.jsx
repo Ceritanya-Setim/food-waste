@@ -1,24 +1,34 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import NavbarConsumer from "../../../components/customer/Navbar/NavbarCustomer";
 import CustomerFooter from "../../../components/customer/CustomerFooter";
 import { customerAPI } from "../../../services/customer-api";
+import { getRole, getToken } from "../../../services/api";
 
 const number = (value) => new Intl.NumberFormat("id-ID").format(Number(value) || 0);
 const rupiah = (value) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(value) || 0);
 
 export default function ImpactPage() {
+  const navigate = useNavigate();
+  const isConsumer = Boolean(getToken()) && getRole() === "consumer";
   const [impact, setImpact] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(isConsumer);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (!isConsumer) {
+      setLoading(false);
+      setImpact(null);
+      return undefined;
+    }
     let cancelled = false;
+    setLoading(true);
     customerAPI.getImpact()
       .then((data) => { if (!cancelled) setImpact(data); })
       .catch((err) => { if (!cancelled) setError(err.message || "Data dampak belum dapat dimuat."); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, []);
+  }, [isConsumer]);
 
   const stats = [
     { label: "Paket dalam pesanan tercatat", value: impact ? number(impact.foods_saved) : "—", detail: "Jumlah item pada pesanan yang tercatat berstatus picked_up" },
@@ -36,10 +46,19 @@ export default function ImpactPage() {
           <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">Lihat ringkasan transaksi paket surplus yang tercatat di FoodSave.</p>
         </header>
 
-        {loading && <div className="rounded-2xl border border-slate-100 bg-white p-8 text-center text-sm text-slate-500">Memuat data dampak...</div>}
-        {error && <div className="rounded-2xl border border-amber-100 bg-amber-50 p-5 text-sm text-amber-800">{error}</div>}
+        {!isConsumer && (
+          <section className="rounded-3xl border border-[#dce8d8] bg-white p-7 shadow-sm sm:p-9">
+            <h2 className="text-xl font-extrabold text-[#163d2b]">Dampak dimulai dari satu paket</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-7 text-slate-600">Jelajahi paket surplus tanpa perlu masuk. Setelah memiliki akun dan melakukan transaksi, kamu dapat melihat ringkasan pesanan yang sudah dikonfirmasi pickup di sini.</p>
+            <button type="button" onClick={() => navigate("/ExploreConsumer")} className="mt-5 rounded-full border border-[#163d2b] px-5 py-3 text-sm font-bold text-[#163d2b] hover:bg-[#163d2b] hover:text-white">Jelajahi paket</button>
+            <button type="button" onClick={() => navigate("/login")} className="ml-2 mt-5 rounded-full bg-[#163d2b] px-5 py-3 text-sm font-bold text-white hover:bg-[#26734d]">Masuk</button>
+          </section>
+        )}
 
-        {!loading && !error && impact && (
+        {isConsumer && loading && <div className="rounded-2xl border border-slate-100 bg-white p-8 text-center text-sm text-slate-500">Memuat data dampak...</div>}
+        {isConsumer && error && <div role="alert" className="rounded-2xl border border-amber-100 bg-amber-50 p-5 text-sm text-amber-800">{error}</div>}
+
+        {isConsumer && !loading && !error && impact && (
           <>
             <section className="grid gap-4 md:grid-cols-3">
               {stats.map((stat) => (
@@ -56,6 +75,7 @@ export default function ImpactPage() {
             </section>
           </>
         )}
+
       </main>
       <CustomerFooter />
     </div>
