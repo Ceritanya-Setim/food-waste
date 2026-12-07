@@ -36,20 +36,7 @@ SET
         WHEN 'f4000000-0000-4000-a000-000000000002' THEN 1
         WHEN 'f4000000-0000-4000-a000-000000000003' THEN 1
     END,
-    allergen_info = CASE id
-        WHEN 'f1000000-0000-4000-a000-000000000001' THEN 'Mengandung gandum/gluten, telur, dan kedelai. Kuah dapat mengandung bahan turunan susu.'
-        WHEN 'f1000000-0000-4000-a000-000000000002' THEN 'Mengandung kedelai dan kemungkinan telur. Periksa kembali bahan pelengkap kepada merchant.'
-        WHEN 'f1000000-0000-4000-a000-000000000003' THEN 'Mengandung susu, kedelai, dan telur.'
-        WHEN 'f2000000-0000-4000-a000-000000000001' THEN 'Mengandung gandum/gluten, susu, telur, dan kemungkinan kedelai.'
-        WHEN 'f2000000-0000-4000-a000-000000000002' THEN 'Mengandung susu, telur, dan gandum/gluten.'
-        WHEN 'f2000000-0000-4000-a000-000000000003' THEN 'Mengandung gandum/gluten dan kemungkinan susu serta telur.'
-        WHEN 'f3000000-0000-4000-a000-000000000001' THEN 'Mengandung gandum/gluten, kedelai, dan ayam. Dapat mengandung telur.'
-        WHEN 'f3000000-0000-4000-a000-000000000002' THEN 'Mengandung susu. Bumbu dapat mengandung kedelai.'
-        WHEN 'f3000000-0000-4000-a000-000000000003' THEN 'Mengandung udang/krustasea. Dapat mengandung gandum/gluten dan telur.'
-        WHEN 'f4000000-0000-4000-a000-000000000001' THEN 'Komposisi dapat mengandung pemanis atau perisa tambahan; konfirmasikan kepada merchant.'
-        WHEN 'f4000000-0000-4000-a000-000000000002' THEN 'Mengandung susu. Dapat mengandung kedelai.'
-        WHEN 'f4000000-0000-4000-a000-000000000003' THEN 'Komposisi dapat mengandung perisa dan pewarna tambahan; konfirmasikan kepada merchant.'
-    END,
+    allergen_info = 'Belum dikonfirmasi oleh merchant. Konfirmasikan komposisi dan risiko kontaminasi silang sebelum membeli.',
     description = CASE id
         WHEN 'f1000000-0000-4000-a000-000000000001' THEN 'Paket kejutan ramen dengan mi dan kuah khas. Isi akhir mengikuti ketersediaan surplus pada hari pickup.'
         WHEN 'f1000000-0000-4000-a000-000000000002' THEN 'Paket nasi goreng dengan sei sapi asap. Pelengkap dapat menyesuaikan stok harian.'
