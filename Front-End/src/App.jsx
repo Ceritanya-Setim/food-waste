@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { useState } from "react";
 import { Login } from "./pages/LoginPage";
 import { Register } from "./pages/RegisterPage";
@@ -35,6 +35,16 @@ function ConsumerProfilePage() {
   );
 }
 
+function RequireConsumer({ children }) {
+  const location = useLocation();
+  const token = localStorage.getItem("token");
+  const role = localStorage.getItem("role");
+
+  if (token && role === "consumer") return children;
+  if (token && role === "merchant") return <Navigate to="/MerchantDashboard" replace />;
+  return <Navigate to="/login" replace state={{ from: { pathname: location.pathname, search: location.search } }} />;
+}
+
 function App() {
   return (
     <BrowserRouter>
@@ -48,8 +58,8 @@ function App() {
 
         {/* Halaman Dashboard sesuai Role */}
         <Route path="/DashboardConsumer" element={<ConsumerDashboard />} />
-        <Route path="/CartConsumer" element={<ConsumerCartPage />} />
-        <Route path="/ProfileConsumer" element={<ConsumerProfilePage />} />
+        <Route path="/CartConsumer" element={<RequireConsumer><ConsumerCartPage /></RequireConsumer>} />
+        <Route path="/ProfileConsumer" element={<RequireConsumer><ConsumerProfilePage /></RequireConsumer>} />
         <Route path="/ExploreMerchant" element={<ExploreMerchant />} />
         <Route path="/ExploreConsumer" element={<ExploreConsumer />} />
         <Route path="/ImpactConsumer" element={<ImpactConsumer />} />
