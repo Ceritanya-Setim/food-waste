@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { authAPI, saveAuth } from "../services/api";
 
 // ── ICONS ──────────────────────────────────────────────
@@ -41,6 +41,7 @@ const EyeIcon = ({ open }) =>
 // ── COMPONENT ──────────────────────────────────────────
 export const Login = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [form, setForm] = useState({ email: "", password: "" });
   const [showPass, setShowPass] = useState(false);
   // ↓↓ HANYA INI YANG DITAMBAH ↓↓
@@ -61,9 +62,14 @@ export const Login = () => {
       const res = await authAPI.login(form.email, form.password);
       const { role, token } = res.data;
       saveAuth(token, role);
-      if (role === "merchant")  navigate("/MerchantDashboard");
-      else if (role === "consumer") navigate("/ExploreConsumer");
-      else navigate("/PickRole");
+      if (role === "merchant") navigate("/MerchantDashboard", { replace: true });
+      else if (role === "consumer") {
+        const destination = location.state?.from;
+        const safeDestination = destination?.pathname?.startsWith("/") && !destination.pathname.startsWith("//")
+          ? destination
+          : { pathname: "/ExploreConsumer" };
+        navigate(safeDestination, { replace: true });
+      } else navigate("/PickRole", { replace: true });
     } catch (err) {
       setError(
         err.message === "Failed to fetch"
