@@ -49,7 +49,7 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Login />} />
+        <Route path="/" element={<Navigate to="/DashboardConsumer" replace />} />
         <Route path="/LoginPage" element={<Login />} />
         <Route path="/login" element={<Login />} />
         <Route path="/RegisterPage" element={<Register />} />
