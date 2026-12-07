@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { customerAPI } from "../../services/customer-api";
 
 const FILTERS = ["Semua", "Promo", "Terdekat", "Terbaru"];
@@ -16,6 +17,7 @@ const isCurrentlyAvailable = (item) => {
 };
 
 function PackageDetail({ item, onClose }) {
+  const navigate = useNavigate();
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
@@ -38,6 +40,18 @@ function PackageDetail({ item, onClose }) {
   const maxQuantity = Math.max(1, remaining);
 
   const startCheckout = async () => {
+    const isConsumer = Boolean(localStorage.getItem("token")) && localStorage.getItem("role") === "consumer";
+    if (!isConsumer) {
+      navigate("/login", {
+        state: {
+          from: {
+            pathname: "/ExploreConsumer",
+            search: `?packageId=${encodeURIComponent(item.id)}`,
+          },
+        },
+      });
+      return;
+    }
     if (!pickup?.business_location_id) {
       setError("Lokasi pickup belum tersedia. Pesanan belum dibuat.");
       return;
@@ -152,6 +166,8 @@ function Info({ label, value, wide = false }) {
 }
 
 export default function CustomerPackageDiscovery({ limit, showFilters = true }) {
+  const [searchParams] = useSearchParams();
+  const requestedPackageId = searchParams.get("packageId");
   const [packages, setPackages] = useState([]);
   const [activeFilter, setActiveFilter] = useState("Semua");
   const [keyword, setKeyword] = useState("");
@@ -197,6 +213,12 @@ export default function CustomerPackageDiscovery({ limit, showFilters = true }) 
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [debouncedKeyword, activeFilter, coordinates]);
+
+  useEffect(() => {
+    if (!requestedPackageId || packages.length === 0) return;
+    const requestedPackage = packages.find((item) => item.id === requestedPackageId);
+    if (requestedPackage) setSelectedPackage(requestedPackage);
+  }, [requestedPackageId, packages]);
 
   const visiblePackages = useMemo(() => {
     let result = packages;
