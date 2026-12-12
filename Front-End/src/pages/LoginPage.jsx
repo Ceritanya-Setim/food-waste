@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { authAPI, saveAuth } from "../services/api";
+import { useLocation, useNavigate } from "react-router-dom";
+import { authAPI, normalizeRole, saveAuth } from "../services/api";
+import { getCustomerDestination } from "../services/auth-routing";
 
 // ── ICONS ──────────────────────────────────────────────
 const LeafIcon = () => (
@@ -41,50 +42,69 @@ const EyeIcon = ({ open }) =>
 // ── COMPONENT ──────────────────────────────────────────
 export const Login = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const destination = location.state?.from || new URLSearchParams(location.search).get("from");
   const [form, setForm] = useState({ email: "", password: "" });
   const [showPass, setShowPass] = useState(false);
-  // ↓↓ HANYA INI YANG DITAMBAH ↓↓
   const [loading, setLoading] = useState(false);
-  const [error, setError]     = useState("");
+  const [error, setError] = useState("");
+  const [timeoutModal, setTimeoutModal] = useState(false);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+  const handleChange = (event) => {
+    const { name, value } = event.target;
     setForm((prev) => ({ ...prev, [name]: value }));
     if (error) setError("");
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const performLogin = async () => {
+    if (loading) return;
+
     setLoading(true);
     setError("");
+
     try {
-      const res = await authAPI.login(form.email, form.password);
-      const { role, token } = res.data;
+      const response = await authAPI.login(form.email.trim().toLowerCase(), form.password);
+      const auth = response?.data ?? response;
+      const role = normalizeRole(auth?.role);
+      const token = auth?.token;
+
+      if (!token || !role) {
+        throw new Error("Respons login tidak berisi token dan role akun yang valid.");
+      }
+
       saveAuth(token, role);
-      if (role === "merchant")  navigate("/MerchantDashboard");
-      else if (role === "consumer") navigate("/ExploreConsumer");
-      else navigate("/PickRole");
+
+      if (role === "merchant") {
+        navigate("/MerchantDashboard", { replace: true });
+        return;
+      }
+
+      navigate(getCustomerDestination(destination), { replace: true });
     } catch (err) {
-      setError(
-        err.message === "Failed to fetch"
-          ? "Tidak dapat terhubung ke server. Pastikan backend sudah berjalan."
-          : err.message || "Email atau password salah."
-      );
+      if (err.code === "AUTH_REQUEST_TIMEOUT") {
+        setTimeoutModal(true);
+        return;
+      }
+      setError(err.message || "Login gagal. Periksa email, password, dan koneksi backend.");
     } finally {
       setLoading(false);
     }
   };
 
-  // ↑↑ SELESAI — JSX di bawah ini 100% sama persis dengan aslinya ↑↑
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    void performLogin();
+  };
+
   return (
     <div className="flex min-h-screen font-sans bg-white">
       {/* ── LEFT PANEL ── */}
       <div className="hidden md:flex w-1/2 relative overflow-hidden flex-shrink-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#c9856a] via-[#4a2820] to-[#2d1a10]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#75a982] via-[#26734d] to-[#163d2b]" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/50" />
         <div className="relative z-10 flex flex-col justify-end h-full p-12">
           <div className="flex items-center gap-3 mb-8">
-            <div className="w-11 h-11 bg-orange-500 rounded-xl flex items-center justify-center">
+            <div className="w-11 h-11 bg-[#26734d] rounded-xl flex items-center justify-center">
               <LeafIcon />
             </div>
             <span className="text-white text-xl font-bold">FoodSave</span>
@@ -108,60 +128,78 @@ export const Login = () => {
             Platform untuk mengurangi food waste dan hemat makanan berkualitas
           </p>
 
-          {/* Error banner — satu-satunya elemen baru di JSX */}
+          {location.state?.notice && (
+            <div role="status" className="mb-5 px-4 py-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm rounded-xl">
+              {location.state.notice}
+            </div>
+          )}
+
           {error && (
-            <div className="mb-5 px-4 py-3 bg-red-50 border border-red-200 text-red-600 text-sm rounded-xl">
+            <div role="alert" className="mb-5 px-4 py-3 bg-red-50 border border-red-200 text-red-600 text-sm rounded-xl">
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Email */}
             <div>
               <label className="block text-sm font-semibold text-slate-700 mb-2">Email</label>
               <div className="relative flex items-center">
                 <span className="absolute left-3.5 text-slate-400"><EmailIcon /></span>
                 <input
-                  type="email" name="email" placeholder="nama@email.com ex:citra@example.com"
-                  value={form.email} onChange={handleChange} required
-                  className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-green-500 focus:bg-white focus:ring-2 focus:ring-green-500/20 transition"
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  placeholder="nama@email.com"
+                  value={form.email}
+                  onChange={handleChange}
+                  required
+                  className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#26734d] focus:bg-white focus:ring-2 focus:ring-[#26734d]/20 transition"
                 />
               </div>
             </div>
 
-            {/* Password */}
             <div>
               <div className="flex justify-between items-center mb-2">
                 <label className="text-sm font-semibold text-slate-700">Password</label>
-                <button type="button" className="text-sm font-semibold text-orange-500 hover:underline">
+                <button type="button" className="text-sm font-semibold text-[#26734d] hover:underline">
                   Lupa Password?
                 </button>
               </div>
               <div className="relative flex items-center">
                 <span className="absolute left-3.5 text-slate-400"><LockIcon /></span>
                 <input
-                  type={showPass ? "text" : "password"} name="password"
-                  placeholder="Masukkan password anda ex:password123"
-                  value={form.password} onChange={handleChange} required
-                  className="w-full pl-10 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-green-500 focus:bg-white focus:ring-2 focus:ring-green-500/20 transition"
+                  type={showPass ? "text" : "password"}
+                  name="password"
+                  autoComplete="current-password"
+                  placeholder="Masukkan password Anda"
+                  value={form.password}
+                  onChange={handleChange}
+                  required
+                  className="w-full pl-10 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#26734d] focus:bg-white focus:ring-2 focus:ring-[#26734d]/20 transition"
                 />
-                <button type="button" onClick={() => setShowPass((v) => !v)} tabIndex={-1}
-                  className="absolute right-3.5 text-slate-400 hover:text-slate-600 transition">
+                <button
+                  type="button"
+                  onClick={() => setShowPass((value) => !value)}
+                  aria-label={showPass ? "Sembunyikan password" : "Tampilkan password"}
+                  className="absolute right-3.5 text-slate-400 hover:text-slate-600 transition"
+                >
                   <EyeIcon open={showPass} />
                 </button>
               </div>
             </div>
 
-            {/* Submit — hanya tambah disabled + teks loading */}
-            <button type="submit" disabled={loading}
-              className="w-full py-3.5 bg-slate-900 hover:bg-slate-700 disabled:opacity-60 text-white font-bold rounded-xl transition hover:-translate-y-0.5 active:translate-y-0">
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3.5 bg-[#163d2b] hover:bg-[#26734d] disabled:opacity-60 text-white font-bold rounded-xl transition hover:-translate-y-0.5 active:translate-y-0"
+            >
               {loading ? "Memuat..." : "Masuk"}
             </button>
           </form>
 
           <p className="text-center text-sm text-slate-500 mt-6">
             Belum punya akun?{" "}
-            <button onClick={() => navigate("/register")} className="text-orange-500 font-bold hover:underline">
+            <button onClick={() => navigate("/register", { state: { from: getCustomerDestination(destination) } })} className="text-[#26734d] font-bold hover:underline">
               Daftar sekarang
             </button>
           </p>
@@ -172,6 +210,44 @@ export const Login = () => {
           </div>
         </div>
       </div>
+
+      {timeoutModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/55 p-4">
+          <section
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="login-timeout-title"
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+          >
+            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-amber-100 text-xl text-amber-700">!</div>
+            <h2 id="login-timeout-title" className="text-lg font-extrabold text-slate-900">Login belum mendapat respons</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-600">
+              Server tidak merespons dalam 10 detik. Penyebab yang umum adalah backend belum aktif,
+              alamat API masih mengarah ke server yang lambat, atau database belum siap.
+              Periksa backend, lalu coba login kembali.
+            </p>
+            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setTimeoutModal(false)}
+                className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-50"
+              >
+                Tutup
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTimeoutModal(false);
+                  void performLogin();
+                }}
+                className="rounded-xl bg-[#163d2b] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#26734d]"
+              >
+                Coba login lagi
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 };

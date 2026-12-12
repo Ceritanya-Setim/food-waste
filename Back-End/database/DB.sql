@@ -121,13 +121,13 @@ INSERT INTO public.users (id, full_name, email, phone_number, password_hash, rol
 -- Merchant
 INSERT INTO public.users (id, full_name, email, phone_number, password_hash, role, profile_image_url, is_verified, created_at, updated_at, deleted_at) VALUES ('62e87872-9c31-42f3-8bcb-28839910d4e9', 'Citra Lestari', 'citra@example.com', '081234567892', '$2a$10$CCGz88IO7UPDytuQn4cVDec8Z7D.j8u32Zr28.IXklCQEh9.ICXf.', 'merchant', 'http://localhost:5000/storage/profile/avatar.png', TRUE, '2026-03-07 14:22:32.116165', '2026-03-07 14:22:32.116165', NULL);
 INSERT INTO public.users (id, full_name, email, phone_number, password_hash, role, profile_image_url, is_verified, created_at, updated_at, deleted_at) VALUES ('fbe4077e-8446-48aa-8e75-441c2c9fa0d9', 'Dewa Saputra', 'dewa@example.com', '081234567893', '$2a$10$Iiq2zt1I5dyV8byA9NazPuCoHT1FECfBdP1GWEsJacSNQ1NeQnqNe', 'merchant', 'http://localhost:5000/storage/profile/avatar.png', TRUE, '2026-03-07 14:22:32.11773', '2026-03-07 14:22:32.11773', NULL);
-INSERT INTO public.users (id, full_name, email, phone_number, password_hash, role, profile_image_url, is_verified, created_at, updated_at, deleted_at) VALUES ('d8c2b1a1-1234-4a1b-8c9d-0e1f2a3b4c5d', 'Fina Melati', 'fina@example.com', '081234567895', '$2a$10$CCGz88IO7UPDytuQn4cVDec8Z7D.j8u32Zr28.IXklCQEh9.ICXf.', 'merchant', 'http://localhost:5000/storage/profile/avatar.png', TRUE, '2026-06-08 09:21:43', '2026-06-08 09:21:43', NULL);
-INSERT INTO public.users (id, full_name, email, phone_number, password_hash, role, profile_image_url, is_verified, created_at, updated_at, deleted_at) VALUES ('e9d3c2b2-2345-4b1c-9d0e-1f2a3b4c5d6e', 'Gilang Ramadhan', 'gilang@example.com', '081234567896', '$2a$10$Iiq2zt1I5dyV8byA9NazPuCoHT1FECfBdP1GWEsJacSNQ1NeQnqNe', 'merchant', 'http://localhost:5000/storage/profile/avatar.png', TRUE, '2026-06-08 09:21:43', '2026-06-08 09:21:43', NULL);
+INSERT INTO public.users (id, full_name, email, phone_number, password_hash, role, profile_image_url, is_verified, created_at, updated_at, deleted_at) VALUES ('d8c2b1a1-1234-4a1b-8c9d-0e1f2a3b4c5d', 'Fina Melati', 'fina@example.com', '081234567895', '$2a$10$CCGz88IO7UPDytuQn4cVDec8Z7D.j8u32Zr28.IXklCQEh9.ICXf.', 'merchant', 'http://localhost:5000/storage/profile/avatar.png', TRUE, '2026-12-23 09:21:43', '2026-12-23 09:21:43', NULL);
+INSERT INTO public.users (id, full_name, email, phone_number, password_hash, role, profile_image_url, is_verified, created_at, updated_at, deleted_at) VALUES ('e9d3c2b2-2345-4b1c-9d0e-1f2a3b4c5d6e', 'Gilang Ramadhan', 'gilang@example.com', '081234567896', '$2a$10$Iiq2zt1I5dyV8byA9NazPuCoHT1FECfBdP1GWEsJacSNQ1NeQnqNe', 'merchant', 'http://localhost:5000/storage/profile/avatar.png', TRUE, '2026-12-23 09:21:43', '2026-12-23 09:21:43', NULL);
 
 -- =====================================================
 -- DATA: public.businesses - Updated
 -- =====================================================
-INSERT INTO public.businesses (id, owner_id, business_name, description, category, created_at, updated_at) VALUES 
+INSERT INTO public.businesses (id, owner_id, business_name, description, category, created_at, updated_at) VALUES
 ('b1111111-1111-4111-a111-111111111111', '62e87872-9c31-42f3-8bcb-28839910d4e9', 'Umami Noodle House', 'Spesialis Makanan Berat', 'Makanan Berat', NOW(), NOW()),
 ('b2222222-2222-4222-a222-222222222222', 'fbe4077e-8446-48aa-8e75-441c2c9fa0d9', 'Sweet Layer Patisserie', 'Spesialis Bakery', 'Roti & Kue', NOW(), NOW()),
 ('b3333333-3333-4333-a333-333333333333', 'd8c2b1a1-1234-4a1b-8c9d-0e1f2a3b4c5d', 'Gyoza & Co.', 'Spesialis Camilan', 'Camilan', NOW(), NOW()),
@@ -136,7 +136,7 @@ INSERT INTO public.businesses (id, owner_id, business_name, description, categor
 -- =====================================================
 -- DATA: public.business_locations - Updated
 -- =====================================================
-INSERT INTO public.business_locations (id, business_id, address, city, province, postal_code, latitude, longitude, opening_time, closing_time, created_at, updated_at) VALUES 
+INSERT INTO public.business_locations (id, business_id, address, city, province, postal_code, latitude, longitude, opening_time, closing_time, created_at, updated_at) VALUES
 ('10c11111-1111-4111-a111-111111111111', 'b1111111-1111-4111-a111-111111111111', 'Jl. Melawai Raya No. 8', 'Jakarta Selatan', 'DKI Jakarta', '12160', -6.2435, 106.8010, '08:00:00', '22:00:00', NOW(), NOW()),
 ('10c22222-2222-4222-a222-222222222222', 'b2222222-2222-4222-a222-222222222222', 'Jl. Panglima Polim No. 5', 'Jakarta Selatan', 'DKI Jakarta', '12160', -6.2450, 106.8000, '08:00:00', '22:00:00', NOW(), NOW()),
 ('10c33333-3333-4333-a333-333333333333', 'b3333333-3333-4333-a333-333333333333', 'Mall Grand Indonesia', 'Jakarta Pusat', 'DKI Jakarta', '10310', -6.1950, 106.8200, '10:00:00', '22:00:00', NOW(), NOW()),
@@ -145,28 +145,54 @@ INSERT INTO public.business_locations (id, business_id, address, city, province,
 -- =====================================================
 -- DATA: public.surplus_foods - Updated
 -- =====================================================
-INSERT INTO public.surplus_foods (id, business_location_id, image_url, title, description, original_price, discount_price, quantity_available, quantity_remaining, pickup_start_time, pickup_end_time, expiry_time, status, created_at, updated_at) VALUES 
+INSERT INTO public.surplus_foods (id, business_location_id, image_url, title, description, original_price, discount_price, quantity_available, quantity_remaining, pickup_start_time, pickup_end_time, expiry_time, status, created_at, updated_at) VALUES
 -- 3 MENU UNTUK BUSINESS 1 (MAKANAN BERAT)
-('f1000000-0000-4000-a000-000000000001', '10c11111-1111-4111-a111-111111111111', 'https://images.squarespace-cdn.com/content/v1/5e185ce3e56525704fdae715/285175dc-3dda-4f26-8136-397d8d61dad6/DSC02846.jpg', 'Kyoto Tori Paitan Ramen (Mini/Regular Portions)', 'Kelebihan sisa bahan mi segar harian, khusus porsi terakhir malam ini diberikan potongan harga besar.', 38000, 20000, 2, 2, '2026-06-08 21:00:00', '2026-06-08 22:00:00', '2026-08-08 23:59:59', 'active', NOW(), NOW()),
-('f1000000-0000-4000-a000-000000000002', '10c11111-1111-4111-a111-111111111111', 'https://i.ytimg.com/vi/1RhFkVRWSU8/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLDVNbtvvkkG-XYRoZz-1fQYp7nUvg', 'Nasi Goreng Sei Sapi Asap', 'Menu andalan restoran yang paling banyak dicari pengguna untuk diselamatkan hari ini.', 20000, 20000, 3, 3, '2026-06-08 16:00:00', '2026-06-08 17:00:00', '2026-08-08 23:59:59', 'active', NOW(), NOW()),
-('f1000000-0000-4000-a000-000000000003', '10c11111-1111-4111-a111-111111111111', 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=1200', 'Honey Garlic Butter Chicken Rice Bowl', 'Fillet ayam krispi bumbu mentega bawang putih madu dengan telur mata sapi porsi reguler.', 0, 0, 2, 2, '2026-06-08 21:00:00', '2026-06-08 22:30:00', '2026-08-08 23:59:59', 'active', NOW(), NOW()),
+('f1000000-0000-4000-a000-000000000001', '10c11111-1111-4111-a111-111111111111', 'https://images.squarespace-cdn.com/content/v1/5e185ce3e56525704fdae715/285175dc-3dda-4f26-8136-397d8d61dad6/DSC02846.jpg', 'Kyoto Tori Paitan Ramen (Mini/Regular Portions)', 'Kelebihan sisa bahan mi segar harian, khusus porsi terakhir malam ini diberikan potongan harga besar.', 38000, 20000, 2, 2, '2026-12-23 21:00:00', '2026-12-23 22:00:00', '2026-08-08 23:59:59', 'active', NOW(), NOW()),
+('f1000000-0000-4000-a000-000000000002', '10c11111-1111-4111-a111-111111111111', 'https://i.ytimg.com/vi/1RhFkVRWSU8/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLDVNbtvvkkG-XYRoZz-1fQYp7nUvg', 'Nasi Goreng Sei Sapi Asap', 'Menu andalan restoran yang paling banyak dicari pengguna untuk diselamatkan hari ini.', 20000, 20000, 3, 3, '2026-12-23 16:00:00', '2026-12-23 17:00:00', '2026-08-08 23:59:59', 'active', NOW(), NOW()),
+('f1000000-0000-4000-a000-000000000003', '10c11111-1111-4111-a111-111111111111', 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=1200', 'Honey Garlic Butter Chicken Rice Bowl', 'Fillet ayam krispi bumbu mentega bawang putih madu dengan telur mata sapi porsi reguler.', 0, 0, 2, 2, '2026-12-23 21:00:00', '2026-12-23 22:30:00', '2026-08-08 23:59:59', 'active', NOW(), NOW()),
 -- 3 MENU UNTUK BUSINESS 2 (ROTI & KUE)
-('f2000000-0000-4000-a000-000000000001', '10c22222-2222-4222-a222-222222222222', 'https://thenovicechefblog.com/wp-content/uploads/2011/09/Salted-Caramel-Brownies-Image.jpg', 'Salted Caramel Fudgy Brownies', 'Potongan sisa cake event catering, diobral murah meriah menjelang malam.', 15000, 15000, 5, 5, '2026-06-08 19:00:00', '2026-06-08 20:30:00', '2026-08-08 23:59:59', 'active', NOW(), NOW()),
-('f2000000-0000-4000-a000-000000000002', '10c22222-2222-4222-a222-222222222222', 'https://www.tencha.in/cdn/shop/articles/ashishagarwalv_matcha_tiramisu_ar_169_fb7dc0dd-a7a1-4d91-97ee-6679f3950a50_copy.jpg?v=1716642506&width=2048', 'Classic Matcha Tiramisu (Personal Cup)', 'Menu pencuci mulut paling laris yang menjadi favorit komunitas pencinta makanan surplus.', 45000, 15000, 2, 2, '2026-06-08 20:00:00', '2026-06-08 21:00:00', '2026-08-08 23:59:59', 'active', NOW(), NOW()),
-('f2000000-0000-4000-a000-000000000003', '10c22222-2222-4222-a222-222222222222', 'https://hips.hearstapps.com/hmg-prod/images/churros-index-661d4692d05e4.jpg?crop=0.8888888888888888xw:1xh;center,top&resize=1200:*', 'Cinnamon Sugar Churros (6 pcs)', 'Kue churros renyah bertabur gula kayu manis lengkap dengan saus cokelat hitam kental.', 15000, 15000, 3, 3, '2026-06-08 21:00:00', '2026-06-08 22:00:00', '2026-08-08 23:59:59', 'active', NOW(), NOW()),
+('f2000000-0000-4000-a000-000000000001', '10c22222-2222-4222-a222-222222222222', 'https://thenovicechefblog.com/wp-content/uploads/2011/09/Salted-Caramel-Brownies-Image.jpg', 'Salted Caramel Fudgy Brownies', 'Potongan sisa cake event catering, diobral murah meriah menjelang malam.', 15000, 15000, 5, 5, '2026-12-23 19:00:00', '2026-12-23 20:30:00', '2026-08-08 23:59:59', 'active', NOW(), NOW()),
+('f2000000-0000-4000-a000-000000000002', '10c22222-2222-4222-a222-222222222222', 'https://www.tencha.in/cdn/shop/articles/ashishagarwalv_matcha_tiramisu_ar_169_fb7dc0dd-a7a1-4d91-97ee-6679f3950a50_copy.jpg?v=1716642506&width=2048', 'Classic Matcha Tiramisu (Personal Cup)', 'Menu pencuci mulut paling laris yang menjadi favorit komunitas pencinta makanan surplus.', 45000, 15000, 2, 2, '2026-12-23 20:00:00', '2026-12-23 21:00:00', '2026-08-08 23:59:59', 'active', NOW(), NOW()),
+('f2000000-0000-4000-a000-000000000003', '10c22222-2222-4222-a222-222222222222', 'https://hips.hearstapps.com/hmg-prod/images/churros-index-661d4692d05e4.jpg?crop=0.8888888888888888xw:1xh;center,top&resize=1200:*', 'Cinnamon Sugar Churros (6 pcs)', 'Kue churros renyah bertabur gula kayu manis lengkap dengan saus cokelat hitam kental.', 15000, 15000, 3, 3, '2026-12-23 21:00:00', '2026-12-23 22:00:00', '2026-08-08 23:59:59', 'active', NOW(), NOW()),
 -- 3 MENU UNTUK BUSINESS 3 (CAMILAN)
-('f3000000-0000-4000-a000-000000000001', '10c33333-3333-4333-a333-333333333333', 'https://cardamommagazine.com/wp-content/uploads/2021/04/chicken-gyoza.jpg', 'Crispy Garlic Chicken Gyoza (5 pcs)', 'Sisa batch penggorengan sore, harganya dipotong langsung agar cepat terjual sebelum kedai tutup.', 25000, 12000, 4, 4, '2026-06-08 18:00:00', '2026-06-08 19:30:00', '2026-08-08 23:59:59', 'active', NOW(), NOW()),
-('f3000000-0000-4000-a000-000000000002', '10c33333-3333-4333-a333-333333333333', 'https://hungryhealthyhappy.com/wp-content/uploads/2021/04/parmesan-truffle-fries-featured.jpg', 'Truffle Parmesan Fries', 'Kentang goreng gurih aromatik yang seluruh hasil penjualannya akan disalurkan ke panti asuhan terdekat.', 18000, 18000, 5, 5, '2026-06-08 17:00:00', '2026-06-08 18:00:00', '2026-08-08 23:59:59', 'active', NOW(), NOW()),
-('f3000000-0000-4000-a000-000000000003', '10c33333-3333-4333-a333-333333333333', 'https://asset.kompas.com/crops/qK5SgGe89V44eAziu65Qjf07eU4=/0x10:968x655/1200x800/data/photo/2024/01/30/65b87d3e40a77.jpg', 'Hakau Udang Transparan (4 pcs)', 'Dimsum kukus klasik dengan kulit transparan lembut berisi udang utuh segar.', 0, 0, 3, 3, '2026-06-08 17:30:00', '2026-06-08 19:00:00', '2026-08-08 23:59:59', 'active', NOW(), NOW()),
+('f3000000-0000-4000-a000-000000000001', '10c33333-3333-4333-a333-333333333333', 'https://cardamommagazine.com/wp-content/uploads/2021/04/chicken-gyoza.jpg', 'Crispy Garlic Chicken Gyoza (5 pcs)', 'Sisa batch penggorengan sore, harganya dipotong langsung agar cepat terjual sebelum kedai tutup.', 25000, 12000, 4, 4, '2026-12-23 18:00:00', '2026-12-23 19:30:00', '2026-08-08 23:59:59', 'active', NOW(), NOW()),
+('f3000000-0000-4000-a000-000000000002', '10c33333-3333-4333-a333-333333333333', 'https://hungryhealthyhappy.com/wp-content/uploads/2021/04/parmesan-truffle-fries-featured.jpg', 'Truffle Parmesan Fries', 'Kentang goreng gurih aromatik yang seluruh hasil penjualannya akan disalurkan ke panti asuhan terdekat.', 18000, 18000, 5, 5, '2026-12-23 17:00:00', '2026-12-23 18:00:00', '2026-08-08 23:59:59', 'active', NOW(), NOW()),
+('f3000000-0000-4000-a000-000000000003', '10c33333-3333-4333-a333-333333333333', 'https://asset.kompas.com/crops/qK5SgGe89V44eAziu65Qjf07eU4=/0x10:968x655/1200x800/data/photo/2024/01/30/65b87d3e40a77.jpg', 'Hakau Udang Transparan (4 pcs)', 'Dimsum kukus klasik dengan kulit transparan lembut berisi udang utuh segar.', 0, 0, 3, 3, '2026-12-23 17:30:00', '2026-12-23 19:00:00', '2026-08-08 23:59:59', 'active', NOW(), NOW()),
 -- 3 MENU UNTUK BUSINESS 4 (MINUMAN)
-('f4000000-0000-4000-a000-000000000001', '10c44444-4444-4444-a444-444444444444', 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?q=80&w=1200', 'Lychee Rose White Tea', 'Stok seduh dingin sisa penjualan siang, diturunkan harganya agar segera habis sebelum tutup operasional.', 0, 0, 4, 4, '2026-06-08 17:00:00', '2026-06-08 18:00:00', '2026-08-08 23:59:59', 'active', NOW(), NOW()),
-('f4000000-0000-4000-a000-000000000002', '10c44444-4444-4444-a444-444444444444', 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?q=80&w=1200', 'Iced Sea Salt Caramel Latte', 'Pembelian menu signature ini otomatis mendonasikan sebagian dana untuk pengelolaan sisa makanan terpadu komunitas lokal.', 8000, 8000, 3, 3, '2026-06-08 16:00:00', '2026-06-08 17:00:00', '2026-08-08 23:59:59', 'active', NOW(), NOW()),
-('f4000000-0000-4000-a000-000000000003', '10c44444-4444-4444-a444-444444444444', 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?q=80&w=1200', 'Fizzy Blue Curacao Mocktail', 'Minuman soda jeruk biru yang menyegarkan dengan campuran perasan lemon dan daun mint segar.', 26000, 26000, 3, 3, '2026-06-08 20:00:00', '2026-06-08 21:00:00', '2026-08-08 23:59:59', 'active', NOW(), NOW());
+('f4000000-0000-4000-a000-000000000001', '10c44444-4444-4444-a444-444444444444', 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?q=80&w=1200', 'Lychee Rose White Tea', 'Stok seduh dingin sisa penjualan siang, diturunkan harganya agar segera habis sebelum tutup operasional.', 0, 0, 4, 4, '2026-12-23 17:00:00', '2026-12-23 18:00:00', '2026-08-08 23:59:59', 'active', NOW(), NOW()),
+('f4000000-0000-4000-a000-000000000002', '10c44444-4444-4444-a444-444444444444', 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?q=80&w=1200', 'Iced Sea Salt Caramel Latte', 'Pembelian menu signature ini otomatis mendonasikan sebagian dana untuk pengelolaan sisa makanan terpadu komunitas lokal.', 8000, 8000, 3, 3, '2026-12-23 16:00:00', '2026-12-23 17:00:00', '2026-08-08 23:59:59', 'active', NOW(), NOW()),
+('f4000000-0000-4000-a000-000000000003', '10c44444-4444-4444-a444-444444444444', 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?q=80&w=1200', 'Fizzy Blue Curacao Mocktail', 'Minuman soda jeruk biru yang menyegarkan dengan campuran perasan lemon dan daun mint segar.', 26000, 26000, 3, 3, '2026-12-23 20:00:00', '2026-12-23 21:00:00', '2026-08-08 23:59:59', 'active', NOW(), NOW());
+
+-- Keep the customer test catalog available from mid-December through January.
+-- These UTC timestamps render as the intended pickup windows in Jakarta.
+UPDATE public.surplus_foods AS foods
+SET pickup_start_time = demo.pickup_start_time,
+    pickup_end_time = demo.pickup_end_time,
+    expiry_time = demo.expiry_time,
+    original_price = demo.original_price,
+    discount_price = demo.discount_price,
+    status = 'active',
+    updated_at = CURRENT_TIMESTAMP
+FROM (VALUES
+    ('f1000000-0000-4000-a000-000000000001'::uuid, TIMESTAMP '2026-12-16 13:00:00', TIMESTAMP '2026-12-16 14:00:00', TIMESTAMP '2026-12-16 16:59:59', 38000, 20000),
+    ('f1000000-0000-4000-a000-000000000002'::uuid, TIMESTAMP '2026-12-18 09:00:00', TIMESTAMP '2026-12-18 10:00:00', TIMESTAMP '2026-12-18 16:59:59', 20000, 12000),
+    ('f1000000-0000-4000-a000-000000000003'::uuid, TIMESTAMP '2026-12-20 11:00:00', TIMESTAMP '2026-12-20 12:00:00', TIMESTAMP '2026-12-20 16:59:59', 45000, 25000),
+    ('f2000000-0000-4000-a000-000000000001'::uuid, TIMESTAMP '2026-12-22 11:00:00', TIMESTAMP '2026-12-22 12:00:00', TIMESTAMP '2026-12-22 16:59:59', 30000, 15000),
+    ('f2000000-0000-4000-a000-000000000002'::uuid, TIMESTAMP '2026-12-24 12:00:00', TIMESTAMP '2026-12-24 13:00:00', TIMESTAMP '2026-12-24 16:59:59', 45000, 18000),
+    ('f2000000-0000-4000-a000-000000000003'::uuid, TIMESTAMP '2026-12-27 13:00:00', TIMESTAMP '2026-12-27 14:00:00', TIMESTAMP '2026-12-27 16:59:59', 25000, 15000),
+    ('f3000000-0000-4000-a000-000000000001'::uuid, TIMESTAMP '2026-12-30 11:00:00', TIMESTAMP '2026-12-30 12:00:00', TIMESTAMP '2026-12-30 16:59:59', 25000, 12000),
+    ('f3000000-0000-4000-a000-000000000002'::uuid, TIMESTAMP '2027-01-05 10:00:00', TIMESTAMP '2027-01-05 11:00:00', TIMESTAMP '2027-01-05 16:59:59', 18000, 10000),
+    ('f3000000-0000-4000-a000-000000000003'::uuid, TIMESTAMP '2027-01-12 10:30:00', TIMESTAMP '2027-01-12 12:00:00', TIMESTAMP '2027-01-12 16:59:59', 30000, 18000),
+    ('f4000000-0000-4000-a000-000000000001'::uuid, TIMESTAMP '2027-01-18 10:00:00', TIMESTAMP '2027-01-18 11:00:00', TIMESTAMP '2027-01-18 16:59:59', 20000, 10000),
+    ('f4000000-0000-4000-a000-000000000002'::uuid, TIMESTAMP '2027-01-24 09:00:00', TIMESTAMP '2027-01-24 10:00:00', TIMESTAMP '2027-01-24 16:59:59', 28000, 14000),
+    ('f4000000-0000-4000-a000-000000000003'::uuid, TIMESTAMP '2027-01-30 13:00:00', TIMESTAMP '2027-01-30 14:00:00', TIMESTAMP '2027-01-30 16:59:59', 26000, 13000)
+) AS demo(id, pickup_start_time, pickup_end_time, expiry_time, original_price, discount_price)
+WHERE foods.id = demo.id;
 
 -- =====================================================
 -- DATA: public.orders - Updated
 -- =====================================================
-INSERT INTO public.orders (id, user_id, business_location_id, total_price, status, pickup_code, order_time, pickup_time, created_at, updated_at, deleted_at) VALUES 
+INSERT INTO public.orders (id, user_id, business_location_id, total_price, status, pickup_code, order_time, pickup_time, created_at, updated_at, deleted_at) VALUES
 ('80e56344-5ef4-472f-a333-ac0b6603312f', 'c5dcb69b-bf2b-4bba-a29f-f35a703d7e43', '10c11111-1111-4111-a111-111111111111', 15000, 'pending', 'PICKUP-080826', '2026-03-07 13:52:32', '2026-03-07 15:22:32', NOW(), NOW(), NULL),
 ('8e08b4c7-2147-4887-9651-3681760eec4e', '38b1024e-c9d2-4e02-a004-b9ad6c53bda2', '10c22222-2222-4222-a222-222222222222', 25000, 'paid', 'PICKUP-080827', '2026-03-07 12:22:32', '2026-03-07 16:22:32', NOW(), NOW(), NULL),
 ('60b48ce8-94cd-4bb6-be9b-18a0797d2972', '3d1dc838-b1ab-4360-b2cc-dcc7e424ac56', '10c33333-3333-4333-a333-333333333333', 12000, 'completed', 'PICKUP-080828', '2026-03-07 09:22:32', '2026-03-07 12:22:32', NOW(), NOW(), NULL),
@@ -177,7 +203,7 @@ INSERT INTO public.orders (id, user_id, business_location_id, total_price, statu
 -- =====================================================
 -- DATA: public.order_items - Updated
 -- =====================================================
-INSERT INTO public.order_items (id, order_id, surplus_food_id, quantity, price_per_item, subtotal, created_at, updated_at, deleted_at) VALUES 
+INSERT INTO public.order_items (id, order_id, surplus_food_id, quantity, price_per_item, subtotal, created_at, updated_at, deleted_at) VALUES
 ('45108541-dbde-4bb0-9c47-a59a4f896b72', '80e56344-5ef4-472f-a333-ac0b6603312f', 'f1000000-0000-4000-a000-000000000001', 2, 15000, 30000, NOW(), NOW(), NULL),
 ('50089a5a-9b0f-4089-857d-5929d7036a67', '8e08b4c7-2147-4887-9651-3681760eec4e', 'f2000000-0000-4000-a000-000000000001', 2, 15000, 30000, NOW(), NOW(), NULL),
 ('32ba3e03-ede4-4799-bd9c-9d71e83dde33', '60b48ce8-94cd-4bb6-be9b-18a0797d2972', 'f3000000-0000-4000-a000-000000000001', 2, 15000, 30000, NOW(), NOW(), NULL),
@@ -187,7 +213,7 @@ INSERT INTO public.order_items (id, order_id, surplus_food_id, quantity, price_p
 -- =====================================================
 -- DATA: public.payments - Updated
 -- =====================================================
-INSERT INTO public.payments (id, order_id, payment_method, payment_status, transaction_reference, paid_at, created_at, updated_at, deleted_at) VALUES 
+INSERT INTO public.payments (id, order_id, payment_method, payment_status, transaction_reference, paid_at, created_at, updated_at, deleted_at) VALUES
 ('74429082-1668-445f-98c0-8c0f8c686546', '80e56344-5ef4-472f-a333-ac0b6603312f', 'gopay', 'pending', 'TRX-19622d0a-d747-457c-b48f-c5b4b76b58e9', NULL, NOW(), NOW(), NULL),
 ('a94feabe-ba66-4718-aa55-f4d04369ccba', '8e08b4c7-2147-4887-9651-3681760eec4e', 'dana', 'success', 'TRX-7d8bfec6-afd2-4f75-80e3-64a65c2f46ce', '2026-03-07 14:22:32', NOW(), NOW(), NULL),
 ('e12fb6aa-2293-4c3b-8b1b-24159dcb6f96', '60b48ce8-94cd-4bb6-be9b-18a0797d2972', 'bank_transfer', 'failed', 'TRX-1c241dc3-a83f-42d6-9f48-76841098d112', NULL, NOW(), NOW(), NULL),
@@ -198,7 +224,7 @@ INSERT INTO public.payments (id, order_id, payment_method, payment_status, trans
 -- =====================================================
 -- DATA: public.reviews - Updated
 -- =====================================================
-INSERT INTO public.reviews (id, order_id, surplus_food_id, user_id, rating, comment, created_at, updated_at, deleted_at) VALUES 
+INSERT INTO public.reviews (id, order_id, surplus_food_id, user_id, rating, comment, created_at, updated_at, deleted_at) VALUES
 ('3995fe20-8103-44cd-aa47-f7400ea8055c', '60b48ce8-94cd-4bb6-be9b-18a0797d2972', 'f3000000-0000-4000-a000-000000000001', '3d1dc838-b1ab-4360-b2cc-dcc7e424ac56', 5, 'Makanannya enak banget!', NOW(), NOW(), NULL),
 ('9520acdf-e4df-45e0-89c0-53deb8882f79', '8e08b4c7-2147-4887-9651-3681760eec4e', 'f2000000-0000-4000-a000-000000000001', '38b1024e-c9d2-4e02-a004-b9ad6c53bda2', 5, 'Fresh and delicious', NOW(), NOW(), NULL),
 ('8acdb425-ff71-447e-a1f9-cc37813d7806', '60b48ce8-94cd-4bb6-be9b-18a0797d2972', 'f3000000-0000-4000-a000-000000000001', '3d1dc838-b1ab-4360-b2cc-dcc7e424ac56', 4, 'Worth the discounted price', NOW(), NOW(), NULL),

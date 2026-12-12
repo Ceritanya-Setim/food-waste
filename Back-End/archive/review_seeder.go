@@ -34,19 +34,19 @@ func ReviewSeeder(db *gorm.DB) {
 	reviews := []models.Reviews{}
 
 	for i, order := range orders {
-		var location models.BusinessLocation
+		var orderItem models.OrderItem
 		if err := db.
-			First(&location, "id = ?", order.BusinessLocationID).Error; err != nil {
-			log.Println("Failed to get business location:", err)
+			First(&orderItem, "order_id = ?", order.ID).Error; err != nil {
+			log.Println("Failed to get order item:", err)
 			continue
 		}
 
 		review := models.Reviews{
-			OrderID:    order.ID,
-			UserID:     order.UserID,
-			BusinessID: location.BusinessID,
-			Rating:     5,
-			Comment:    comments[i%len(comments)],
+			OrderID:       order.ID,
+			UserID:        order.UserID,
+			SurplusFoodID: orderItem.SurplusFoodID,
+			Rating:        5,
+			Comment:       comments[i%len(comments)],
 		}
 
 		reviews = append(reviews, review)

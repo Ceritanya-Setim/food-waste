@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 type OrderHistoryStats struct {
@@ -61,7 +62,7 @@ func GetOrderHistoryStats(
 		).
 		Where(
 			"status = ?",
-			models.OrderCompleted,
+			models.OrderPickedUp,
 		).
 		Count(&completedOrders).
 		Error; err != nil {
@@ -89,8 +90,8 @@ func GetOrderHistoryStats(
 			userID,
 		).
 		Where(
-			"status = ?",
-			models.OrderPaid,
+			"status IN ?",
+			[]models.OrderStatus{models.OrderPaid, models.OrderReadyForPickup, models.OrderPickedUp},
 		).
 		Scan(&spending).
 		Error; err != nil {
@@ -200,12 +201,14 @@ func CreateOrderItems(
 }
 
 type MerchantNotificationRow struct {
-	OrderID      string
-	CustomerName string
-	TotalPrice   int
-	PickupCode   string
-	OrderTime    time.Time
-	Status       string
+	OrderID        string
+	CustomerName   string
+	TotalPrice     int
+	OrderTime      time.Time
+	PickupTime     time.Time
+	PickupDeadline *time.Time
+	PickedUpAt     *time.Time
+	Status         string
 }
 
 func GetNotificationsByMerchantOwner(
@@ -222,14 +225,25 @@ func GetNotificationsByMerchantOwner(
 			o.id AS order_id, 
 			u.full_name AS customer_name, 
 			o.total_price, 
-			o.pickup_code, 
 			o.order_time, 
+			o.pickup_time,
+			o.pickup_deadline,
+			o.picked_up_at,
 			o.status
 		`).
 		Joins("JOIN users u ON o.user_id = u.id").
 		Joins("JOIN business_locations bl ON o.business_location_id = bl.id").
 		Joins("JOIN businesses b ON bl.business_id = b.id").
 		Where("b.owner_id = ?", merchantID).
+		Where("o.deleted_at IS NULL").
+		Where("o.status IN ?", []models.OrderStatus{
+			models.OrderPendingPayment,
+			models.OrderPaid,
+			models.OrderReadyForPickup,
+			models.OrderPickedUp,
+			models.OrderCompleted,
+			models.OrderPending,
+		}).
 		Order("o.order_time DESC").
 		Scan(&notifications).Error
 
@@ -238,4 +252,26 @@ func GetNotificationsByMerchantOwner(
 	}
 
 	return notifications, nil
+}
+
+func FindMerchantOrderForUpdate(tx *gorm.DB, orderID, merchantID string) (models.Order, error) {
+	merchantLocations := tx.Table("business_locations AS bl").
+		Select("bl.id").
+		Joins("JOIN businesses AS b ON b.id = bl.business_id").
+		Where("b.owner_id = ? AND b.deleted_at IS NULL AND bl.deleted_at IS NULL", merchantID)
+
+	var order models.Order
+	err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
+		Where("id = ? AND business_location_id IN (?)", orderID, merchantLocations).
+		First(&order).Error
+	return order, err
+}
+
+// FindSurplusFoodByIDForUpdate locks a package row for safe Customer stock reservation.
+func FindSurplusFoodByIDForUpdate(tx *gorm.DB, foodID string) (models.SurplusFood, error) {
+	var food models.SurplusFood
+	err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
+		Where("id = ?", foodID).
+		First(&food).Error
+	return food, err
 }

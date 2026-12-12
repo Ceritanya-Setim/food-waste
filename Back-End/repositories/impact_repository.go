@@ -11,7 +11,7 @@ type ImpactStats struct {
 	CompletedOrder int
 }
 
-func GetImpactStats() (
+func GetImpactStats(userID string) (
 	ImpactStats,
 	error,
 ) {
@@ -31,8 +31,9 @@ func GetImpactStats() (
 			ON orders.id = order_items.order_id
 		`).
 		Where(
-			"orders.status = ?",
-			models.OrderCompleted,
+			"orders.user_id = ? AND orders.status = ?",
+			userID,
+			models.OrderPickedUp,
 		).
 		Scan(&stats.FoodsSaved).
 		Error; err != nil {
@@ -46,7 +47,7 @@ func GetImpactStats() (
 			COALESCE(
 				SUM(
 					(
-						surplus_foods.original_price
+						COALESCE(order_items.original_price_snapshot, surplus_foods.original_price)
 						-
 						order_items.price_per_item
 					)
@@ -66,8 +67,9 @@ func GetImpactStats() (
 			order_items.surplus_food_id
 		`).
 		Where(
-			"orders.status = ?",
-			models.OrderCompleted,
+			"orders.user_id = ? AND orders.status = ?",
+			userID,
+			models.OrderPickedUp,
 		).
 		Scan(&stats.MoneySaved).
 		Error; err != nil {
@@ -80,8 +82,9 @@ func GetImpactStats() (
 	if err := database.DB.
 		Table("orders").
 		Where(
-			"status = ?",
-			models.OrderCompleted,
+			"user_id = ? AND status = ?",
+			userID,
+			models.OrderPickedUp,
 		).
 		Count(&completedOrders).
 		Error; err != nil {

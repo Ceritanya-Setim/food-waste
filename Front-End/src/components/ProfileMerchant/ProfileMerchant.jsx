@@ -107,7 +107,7 @@ export default function ProfileMerchant({ setActivePage, onProfileUpdate }) {
                     } else {
                         alert("📍 Koordinat didapat, namun gagal menerjemahkan ke nama alamat jalan.");
                     }
-                } catch (apiErr) {
+                } catch {
                     alert("📍 Koordinat didapat, tapi gagal auto-fill alamat karena jaringan terganggu.");
                 }
             },

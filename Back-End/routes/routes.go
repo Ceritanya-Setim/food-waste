@@ -31,6 +31,10 @@ func SetupRoutes(r *gin.Engine) {
 	r.GET("/surplus-food/:id", controllers.GetFoodDetailController)
 	r.GET("/explore", controllers.GetExplore)
 
+	// Provider notifications are verified server-to-server before any order
+	// or payment state is changed.
+	r.POST("/payments/midtrans/webhook", controllers.MidtransWebhook)
+
 	protected := r.Group("/")
 	protected.Use(middlewares.AuthMiddleware())
 	{
@@ -39,12 +43,18 @@ func SetupRoutes(r *gin.Engine) {
 		{
 			customer.GET("/me", controllers.GetCustomerProfile)
 			customer.PUT("/me", controllers.UpdateCustomerProfile)
+			customer.DELETE("/me", controllers.DeleteCustomerAccount)
 
 			customer.GET("/impact", controllers.GetImpactController)
 			orders := customer.Group("/order")
 			{
 				orders.POST("/", controllers.CreateOrder)
 				orders.GET("/history", controllers.GetOrderHistory)
+				orders.GET("/:id", controllers.GetCustomerOrderDetail)
+				orders.POST("/:id/payment", controllers.CreateCustomerPayment)
+				orders.POST("/:id/cancel", controllers.CancelCustomerOrder)
+				orders.GET("/:id/payment", controllers.GetCustomerPayment)
+				orders.POST("/:id/items/:itemId/review", controllers.CreateCustomerReview)
 			}
 		}
 
@@ -61,6 +71,7 @@ func SetupRoutes(r *gin.Engine) {
 			merchant.DELETE("/surplus-food/:id", controllers.DeleteMerchantFood)
 
 			merchant.GET("/notif", controllers.GetMerchantNotification)
+			merchant.POST("/orders/:id/pickup", controllers.ConfirmMerchantPickup)
 		}
 	}
 }

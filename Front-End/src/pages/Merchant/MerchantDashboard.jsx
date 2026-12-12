@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import NavbarMerchant from "../../components/Merchant/MerchantNavbar/NavbarMerchant";
+import MerchantPickupQueue from "../../components/Merchant/MerchantPickupQueue";
 import Footer from "../../components/Footer";
 import { LeafIcon } from "../../components/Icons";
 import AddListingModal from "./AddListingModal";
@@ -36,7 +37,8 @@ export const MerchantDashboard = () => {
         try {
             const res = await merchantAPI.getProfile();
             setProfileData(res.data);
-        } catch (e) {
+        } catch (err) {
+            console.error("Gagal memuat profil merchant:", err);
         }
     }, []);
 
@@ -121,7 +123,8 @@ export const MerchantDashboard = () => {
                     businessLocationIdRef.current = detail.business_location_id;
                     return detail.business_location_id;
                 }
-            } catch {
+            } catch (err) {
+                console.error("Gagal memuat detail listing merchant:", err);
             }
         }
 
@@ -211,7 +214,7 @@ export const MerchantDashboard = () => {
         {
             label: 'Total Pendapatan',
             value: dashboard ? `Rp ${fmt(dashboard.total_revenue)}` : 'Rp 0K',
-            trend: dashboard && dashboard.total_revenue > 0 ? 'Bagus! Seluruh pesanan selesai' : 'Belum ada pendapatan masuk',
+            trend: dashboard && dashboard.total_revenue > 0 ? 'Pendapatan dari pesanan terbayar' : 'Belum ada pendapatan masuk',
             icon: '💰', iconBg: 'bg-[#e6f7ed] text-[#16a34a]',
             subClass: dashboard && dashboard.total_revenue > 0 ? 'text-[#16a34a] font-medium' : 'text-[#94a3b8]'
         },
@@ -269,6 +272,8 @@ export const MerchantDashboard = () => {
                             </div>
                         ))}
                     </section>
+
+                    <MerchantPickupQueue orders={notifications} onUpdated={fetchNotifications} />
 
                     <section className="grid grid-cols-1 lg:grid-cols-3 gap-[20px] mb-[20px]">
                         <div className="bg-white p-[20px] rounded-[12px]">

@@ -14,7 +14,7 @@ func FoodImageSeeder(db *gorm.DB) {
 		log.Fatal("FoodImageSeeder: Failed to get surplus food", err)
 	}
 
-	foodImages := []models.FoodImage{
+	foodImages := []FoodImage{
 		{
 			SurplusFoodID: surplusFood[0].ID,
 			ImageURL:      "https://images.unsplash.com/photo-1509440159596-0249088772ff",
