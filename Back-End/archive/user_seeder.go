@@ -24,7 +24,7 @@ func UserSeeder(db *gorm.DB) {
 			Email:        "andi@example.com",
 			PhoneNumber:  "081234567890",
 			PasswordHash: hashPassword("password123"),
-			Role:         models.RoleBuyer,
+			Role:         models.RoleCustomer,
 			IsVerified:   true,
 		},
 		{
@@ -32,7 +32,7 @@ func UserSeeder(db *gorm.DB) {
 			Email:        "budi@example.com",
 			PhoneNumber:  "081234567891",
 			PasswordHash: hashPassword("password123"),
-			Role:         models.RoleBuyer,
+			Role:         models.RoleCustomer,
 			IsVerified:   false,
 		},
 		{
@@ -40,7 +40,7 @@ func UserSeeder(db *gorm.DB) {
 			Email:        "citra@example.com",
 			PhoneNumber:  "081234567892",
 			PasswordHash: hashPassword("password123"),
-			Role:         models.RoleBusinessOwner,
+			Role:         models.RoleMerchant,
 			IsVerified:   true,
 		},
 		{
@@ -48,7 +48,7 @@ func UserSeeder(db *gorm.DB) {
 			Email:        "dewa@example.com",
 			PhoneNumber:  "081234567893",
 			PasswordHash: hashPassword("password123"),
-			Role:         models.RoleBusinessOwner,
+			Role:         models.RoleMerchant,
 			IsVerified:   true,
 		},
 		{
@@ -56,7 +56,7 @@ func UserSeeder(db *gorm.DB) {
 			Email:        "eka@example.com",
 			PhoneNumber:  "081234567894",
 			PasswordHash: hashPassword("password123"),
-			Role:         models.RoleBuyer,
+			Role:         models.RoleCustomer,
 			IsVerified:   false,
 		},
 	}

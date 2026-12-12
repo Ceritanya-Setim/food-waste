@@ -43,6 +43,7 @@ func SetupRoutes(r *gin.Engine) {
 		{
 			customer.GET("/me", controllers.GetCustomerProfile)
 			customer.PUT("/me", controllers.UpdateCustomerProfile)
+			customer.DELETE("/me", controllers.DeleteCustomerAccount)
 
 			customer.GET("/impact", controllers.GetImpactController)
 			orders := customer.Group("/order")
@@ -70,6 +71,7 @@ func SetupRoutes(r *gin.Engine) {
 			merchant.DELETE("/surplus-food/:id", controllers.DeleteMerchantFood)
 
 			merchant.GET("/notif", controllers.GetMerchantNotification)
+			merchant.POST("/orders/:id/pickup", controllers.ConfirmMerchantPickup)
 		}
 	}
 }

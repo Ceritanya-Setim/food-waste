@@ -40,6 +40,12 @@ function PackageDetail({ item, onClose }) {
   const remaining = Number(detail?.quantity_remaining ?? item.quantity_remaining ?? 0);
   const maxQuantity = Math.max(1, remaining);
 
+  const continuePayment = async (orderId) => {
+    const payment = await customerAPI.createPayment(orderId);
+    if (!payment.redirect_url) throw new Error("Tautan pembayaran belum tersedia. Coba beberapa saat lagi.");
+    window.location.assign(payment.redirect_url);
+  };
+
   const startCheckout = async () => {
     const isConsumer = Boolean(getToken()) && getRole() === "customer";
     if (!isConsumer) {
@@ -68,14 +74,22 @@ function PackageDetail({ item, onClose }) {
         orderId = order.order_id;
         setCreatedOrderId(orderId);
       }
-      const payment = await customerAPI.createPayment(orderId);
-      if (payment.redirect_url) {
-        window.location.assign(payment.redirect_url);
-        return;
-      }
-      setError("Order sudah dibuat, tetapi tautan pembayaran belum tersedia. Buka Pesanan Saya untuk mencoba lagi.");
+      await continuePayment(orderId);
     } catch (err) {
       setError(err.message || "Checkout belum berhasil. Periksa kembali pesanan kamu.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const retryPayment = async () => {
+    if (!createdOrderId || submitting) return;
+    setSubmitting(true);
+    setError("");
+    try {
+      await continuePayment(createdOrderId);
+    } catch (err) {
+      setError(err.message || "Pembayaran belum berhasil dibuka.");
     } finally {
       setSubmitting(false);
     }
@@ -132,7 +146,11 @@ function PackageDetail({ item, onClose }) {
         {createdOrderId ? (
           <div className="mt-6 rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
             <p className="text-sm font-bold text-emerald-900">Pesanan sudah dibuat</p>
-            <p className="mt-1 text-xs text-emerald-800">ID pesanan: {createdOrderId}. Jika halaman pembayaran belum terbuka, lanjutkan melalui halaman Pesanan Saya.</p>
+            <p className="mt-1 text-xs text-emerald-800">ID pesanan: {createdOrderId}. Jika halaman pembayaran belum terbuka, kamu bisa coba lagi atau cek statusnya di Pesanan Saya.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" disabled={submitting} onClick={retryPayment} className="rounded-full bg-[#163d2b] px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">{submitting ? "Membuka pembayaran..." : "Coba buka pembayaran lagi"}</button>
+              <button type="button" onClick={() => navigate("/CartConsumer")} className="rounded-full border border-emerald-800 px-5 py-2.5 text-sm font-bold text-emerald-900">Ke Pesanan Saya</button>
+            </div>
           </div>
         ) : (
           <div className="mt-6 flex flex-col gap-4 rounded-2xl bg-[#f5f8f1] p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -167,7 +185,7 @@ function Info({ label, value, wide = false }) {
 }
 
 export default function CustomerPackageDiscovery({ limit, showFilters = true }) {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const requestedPackageId = searchParams.get("packageId");
   const [packages, setPackages] = useState([]);
   const [activeFilter, setActiveFilter] = useState("Semua");
@@ -180,6 +198,11 @@ export default function CustomerPackageDiscovery({ limit, showFilters = true }) 
   const [timeoutNotice, setTimeoutNotice] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [selectedPackage, setSelectedPackage] = useState(null);
+  const requestedPackage = packages.find((item) => item.id === requestedPackageId);
+  const activePackage = selectedPackage || requestedPackage;
+  const unsupportedLocationMessage = activeFilter === "Terdekat" && !navigator.geolocation
+    ? "Browser tidak mendukung akses lokasi. Paket ditampilkan tanpa pengurutan jarak."
+    : "";
 
   useEffect(() => {
     const timer = window.setTimeout(() => setDebouncedKeyword(keyword.trim()), 300);
@@ -187,23 +210,26 @@ export default function CustomerPackageDiscovery({ limit, showFilters = true }) 
   }, [keyword]);
 
   useEffect(() => {
-    if (activeFilter !== "Terdekat") return;
-    if (!navigator.geolocation) {
-      setLocationMessage("Browser tidak mendukung akses lokasi. Paket ditampilkan tanpa pengurutan jarak.");
-      return;
-    }
+    if (activeFilter !== "Terdekat" || !navigator.geolocation) return undefined;
+    let cancelled = false;
     navigator.geolocation.getCurrentPosition(
-      ({ coords }) => { setCoordinates({ lat: coords.latitude, lon: coords.longitude }); setLocationMessage(""); },
-      () => setLocationMessage("Izin lokasi tidak diberikan. Paket ditampilkan tanpa pengurutan jarak."),
+      ({ coords }) => {
+        if (cancelled) return;
+        setCoordinates({ lat: coords.latitude, lon: coords.longitude });
+        setLocationMessage("");
+        setLoading(true);
+        setError("");
+      },
+      () => {
+        if (!cancelled) setLocationMessage("Izin lokasi tidak diberikan. Paket ditampilkan tanpa pengurutan jarak.");
+      },
       { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
     );
+    return () => { cancelled = true; };
   }, [activeFilter]);
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setError("");
-    setTimeoutNotice(false);
     const params = { keyword: debouncedKeyword };
     if (activeFilter === "Terbaru") params.filter = "newest";
     if (activeFilter === "Terdekat" && coordinates) {
@@ -223,11 +249,14 @@ export default function CustomerPackageDiscovery({ limit, showFilters = true }) 
     return () => { cancelled = true; };
   }, [debouncedKeyword, activeFilter, coordinates, reloadKey]);
 
-  useEffect(() => {
-    if (!requestedPackageId || packages.length === 0) return;
-    const requestedPackage = packages.find((item) => item.id === requestedPackageId);
-    if (requestedPackage) setSelectedPackage(requestedPackage);
-  }, [requestedPackageId, packages]);
+  const closePackageDetail = () => {
+      setSelectedPackage(null);
+      if (requestedPackageId) {
+        const nextParams = new URLSearchParams(searchParams);
+        nextParams.delete("packageId");
+        setSearchParams(nextParams, { replace: true });
+      }
+  };
 
   const visiblePackages = useMemo(() => {
     let result = packages;
@@ -244,15 +273,15 @@ export default function CustomerPackageDiscovery({ limit, showFilters = true }) 
         </div>
         <label className="w-full sm:max-w-sm">
           <span className="sr-only">Cari paket atau keterangan</span>
-          <input value={keyword} onChange={(event) => setKeyword(event.target.value)} placeholder="Cari nama paket atau keterangan..." className="w-full rounded-full border border-slate-200 bg-white px-5 py-3 text-sm outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100" />
+          <input value={keyword} onChange={(event) => { setKeyword(event.target.value); setLoading(true); setError(""); setTimeoutNotice(false); }} placeholder="Cari nama paket atau keterangan..." className="w-full rounded-full border border-slate-200 bg-white px-5 py-3 text-sm outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100" />
         </label>
       </div>
 
       {showFilters && <div className="mb-5 flex flex-wrap gap-2" aria-label="Filter paket">
-        {FILTERS.map((filter) => <button key={filter} type="button" onClick={() => setActiveFilter(filter)} aria-pressed={activeFilter === filter} className={`rounded-full px-4 py-2 text-sm font-bold transition ${activeFilter === filter ? "bg-[#163d2b] text-white" : "border border-slate-200 bg-white text-slate-600 hover:border-emerald-700 hover:text-emerald-800"}`}>{filter}</button>)}
+        {FILTERS.map((filter) => <button key={filter} type="button" onClick={() => { setActiveFilter(filter); setLoading(true); setError(""); setTimeoutNotice(false); }} aria-pressed={activeFilter === filter} className={`rounded-full px-4 py-2 text-sm font-bold transition ${activeFilter === filter ? "bg-[#163d2b] text-white" : "border border-slate-200 bg-white text-slate-600 hover:border-emerald-700 hover:text-emerald-800"}`}>{filter}</button>)}
       </div>}
 
-      {locationMessage && activeFilter === "Terdekat" && <p className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">{locationMessage}</p>}
+      {(unsupportedLocationMessage || (activeFilter === "Terdekat" && locationMessage)) && <p className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">{unsupportedLocationMessage || locationMessage}</p>}
       {loading && <div className="rounded-2xl border border-slate-100 bg-white p-8 text-center text-sm text-slate-500">Memuat paket surplus...</div>}
       {error && <div role="alert" className="rounded-2xl border border-red-100 bg-red-50 p-5 text-sm text-red-700">{error}</div>}
       {!loading && !error && visiblePackages.length === 0 && <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
@@ -287,7 +316,7 @@ export default function CustomerPackageDiscovery({ limit, showFilters = true }) 
           </article>;
         })}
       </div>}
-      {selectedPackage && <PackageDetail item={selectedPackage} onClose={() => setSelectedPackage(null)} />}
+      {activePackage && <PackageDetail item={activePackage} onClose={closePackageDetail} />}
 
       {timeoutNotice && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/55 p-4">
@@ -315,6 +344,8 @@ export default function CustomerPackageDiscovery({ limit, showFilters = true }) 
                 type="button"
                 onClick={() => {
                   setTimeoutNotice(false);
+                  setLoading(true);
+                  setError("");
                   setReloadKey((value) => value + 1);
                 }}
                 className="rounded-xl bg-[#163d2b] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#26734d]"

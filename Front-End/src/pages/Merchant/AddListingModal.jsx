@@ -1,14 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 
 const FALLBACK_IMG = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=150';
+const EMPTY_FORM = {
+    nama: '', deskripsi: '',
+    hargaNormal: '', hargaDiskon: '', stok: '',
+    pickup_start_time: '', pickup_end_time: '', expiry_time: '',
+};
 
 export default function AddListingModal({ isOpen, onClose, onAddListing, editingListing }) {
-    const initialState = {
-        nama: '', deskripsi: '',
-        hargaNormal: '', hargaDiskon: '', stok: '',
-        pickup_start_time: '', pickup_end_time: '', expiry_time: '',
-    };
-    const [formData, setFormData]   = useState(initialState);
+    const [formData, setFormData]   = useState(EMPTY_FORM);
     const [imageFile, setImageFile] = useState(null);
     const [preview, setPreview]     = useState(null);
     const [saving, setSaving]       = useState(false);
@@ -32,7 +32,7 @@ export default function AddListingModal({ isOpen, onClose, onAddListing, editing
             // Tampilkan foto existing saat edit
             setPreview(editingListing.foto || null);
         } else {
-            setFormData(initialState);
+            setFormData(EMPTY_FORM);
             setImageFile(null);
             setPreview(null);
         }

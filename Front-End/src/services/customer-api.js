@@ -3,6 +3,13 @@ const REQUEST_TIMEOUT_MS = 10_000;
 
 const getToken = () => localStorage.getItem("token");
 
+function redirectToLogin() {
+  const returnPath = window.location.pathname;
+  localStorage.removeItem("token");
+  localStorage.removeItem("role");
+  window.location.assign(`/login?from=${encodeURIComponent(returnPath)}`);
+}
+
 async function readResponse(response) {
   const raw = await response.text();
   let payload = {};
@@ -23,9 +30,9 @@ async function requestWithTimeout(url, options = {}, onUnauthorized = null) {
 
   try {
     const response = await fetch(url, { ...options, signal: controller.signal });
-    if (response.status === 401 && onUnauthorized) {
+    if ((response.status === 401 || response.status === 403) && onUnauthorized) {
       onUnauthorized();
-      throw new Error("Sesi login berakhir. Silakan login kembali.");
+      throw new Error("Sesi tidak sesuai atau sudah berakhir. Silakan login kembali.");
     }
     return await readResponse(response);
   } catch (err) {
@@ -56,7 +63,10 @@ async function publicRequest(path, options = {}) {
 
 async function customerRequest(path, options = {}) {
   const token = getToken();
-  if (!token) throw new Error("Sesi login tidak ditemukan. Silakan login kembali.");
+  if (!token) {
+    redirectToLogin();
+    throw new Error("Sesi login tidak ditemukan. Silakan login kembali.");
+  }
   const isFormData = options.body instanceof FormData;
   return requestWithTimeout(
     `${BASE_URL}${path}`,
@@ -68,10 +78,7 @@ async function customerRequest(path, options = {}) {
         ...options.headers,
       },
     },
-    () => {
-      localStorage.removeItem("token");
-      localStorage.removeItem("role");
-    }
+    redirectToLogin
   );
 }
 
@@ -96,13 +103,15 @@ export const customerAPI = {
   },
 
   getProfile: () => customerRequest("/customer/me"),
-  updateProfile: (fields) => {
+  updateProfile: (fields, imageFile = null) => {
     const body = new FormData();
     Object.entries(fields).forEach(([key, value]) => {
       if (value !== undefined && value !== null && value !== "") body.append(key, value);
     });
+    if (imageFile) body.append("profile_image", imageFile);
     return customerRequest("/customer/me", { method: "PUT", body });
   },
+  deleteProfile: () => customerRequest("/customer/me", { method: "DELETE" }),
 
   getImpact: () => customerRequest("/customer/impact"),
   getOrderHistory: (status = "all") => {

@@ -1,26 +1,7 @@
 import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { authAPI, normalizeRole, saveAuth } from "../services/api";
-
-const CUSTOMER_DESTINATIONS = new Set([
-  "/DashboardConsumer",
-  "/ExploreConsumer",
-  "/ImpactConsumer",
-  "/CartConsumer",
-  "/ProfileConsumer",
-]);
-
-const getCustomerDestination = (from) => {
-  const pathname = typeof from === "string" ? from : from?.pathname;
-  if (!pathname || !CUSTOMER_DESTINATIONS.has(pathname)) {
-    return { pathname: "/DashboardConsumer" };
-  }
-
-  return {
-    pathname,
-    search: typeof from === "object" ? from.search || "" : "",
-  };
-};
+import { getCustomerDestination } from "../services/auth-routing";
 
 // ── ICONS ──────────────────────────────────────────────
 const LeafIcon = () => (
@@ -62,6 +43,7 @@ const EyeIcon = ({ open }) =>
 export const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const destination = location.state?.from || new URLSearchParams(location.search).get("from");
   const [form, setForm] = useState({ email: "", password: "" });
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -97,7 +79,7 @@ export const Login = () => {
         return;
       }
 
-      navigate(getCustomerDestination(location.state?.from), { replace: true });
+      navigate(getCustomerDestination(destination), { replace: true });
     } catch (err) {
       if (err.code === "AUTH_REQUEST_TIMEOUT") {
         setTimeoutModal(true);
@@ -118,11 +100,11 @@ export const Login = () => {
     <div className="flex min-h-screen font-sans bg-white">
       {/* ── LEFT PANEL ── */}
       <div className="hidden md:flex w-1/2 relative overflow-hidden flex-shrink-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#c9856a] via-[#4a2820] to-[#2d1a10]" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#75a982] via-[#26734d] to-[#163d2b]" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/50" />
         <div className="relative z-10 flex flex-col justify-end h-full p-12">
           <div className="flex items-center gap-3 mb-8">
-            <div className="w-11 h-11 bg-orange-500 rounded-xl flex items-center justify-center">
+            <div className="w-11 h-11 bg-[#26734d] rounded-xl flex items-center justify-center">
               <LeafIcon />
             </div>
             <span className="text-white text-xl font-bold">FoodSave</span>
@@ -171,7 +153,7 @@ export const Login = () => {
                   value={form.email}
                   onChange={handleChange}
                   required
-                  className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-green-500 focus:bg-white focus:ring-2 focus:ring-green-500/20 transition"
+                  className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#26734d] focus:bg-white focus:ring-2 focus:ring-[#26734d]/20 transition"
                 />
               </div>
             </div>
@@ -179,7 +161,7 @@ export const Login = () => {
             <div>
               <div className="flex justify-between items-center mb-2">
                 <label className="text-sm font-semibold text-slate-700">Password</label>
-                <button type="button" className="text-sm font-semibold text-orange-500 hover:underline">
+                <button type="button" className="text-sm font-semibold text-[#26734d] hover:underline">
                   Lupa Password?
                 </button>
               </div>
@@ -193,7 +175,7 @@ export const Login = () => {
                   value={form.password}
                   onChange={handleChange}
                   required
-                  className="w-full pl-10 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-green-500 focus:bg-white focus:ring-2 focus:ring-green-500/20 transition"
+                  className="w-full pl-10 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#26734d] focus:bg-white focus:ring-2 focus:ring-[#26734d]/20 transition"
                 />
                 <button
                   type="button"
@@ -209,7 +191,7 @@ export const Login = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 bg-slate-900 hover:bg-slate-700 disabled:opacity-60 text-white font-bold rounded-xl transition hover:-translate-y-0.5 active:translate-y-0"
+              className="w-full py-3.5 bg-[#163d2b] hover:bg-[#26734d] disabled:opacity-60 text-white font-bold rounded-xl transition hover:-translate-y-0.5 active:translate-y-0"
             >
               {loading ? "Memuat..." : "Masuk"}
             </button>
@@ -217,7 +199,7 @@ export const Login = () => {
 
           <p className="text-center text-sm text-slate-500 mt-6">
             Belum punya akun?{" "}
-            <button onClick={() => navigate("/register")} className="text-orange-500 font-bold hover:underline">
+            <button onClick={() => navigate("/register", { state: { from: getCustomerDestination(destination) } })} className="text-[#26734d] font-bold hover:underline">
               Daftar sekarang
             </button>
           </p>

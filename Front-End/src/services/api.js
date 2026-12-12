@@ -77,13 +77,13 @@ async function request(path, options = {}) {
   const res = method === "GET"
     ? await fetchWithTimeout(requestUrl, { ...options, headers })
     : await fetch(requestUrl, { ...options, headers });
-  if (res.status === 401) { clearAuth(); window.location.href = "/login"; return; }
+  if (res.status === 401 || res.status === 403) { clearAuth(); window.location.href = "/login"; return; }
 
   const raw = await res.text();
   let data;
   try {
     data = raw ? JSON.parse(raw) : {};
-  } catch (err) {
+  } catch {
     console.error("Endpoint [" + path + "] tidak mengembalikan JSON valid:", raw);
     data = { message: raw, data: [] };
   }
@@ -101,7 +101,7 @@ async function requestForm(path, formData, method = "POST") {
     headers: { Authorization: "Bearer " + token },
     body: formData,
   });
-  if (res.status === 401) { clearAuth(); window.location.href = "/login"; return; }
+  if (res.status === 401 || res.status === 403) { clearAuth(); window.location.href = "/login"; return; }
 
   const data = await res.json();
   if (!res.ok) throw new Error(data.message || data.error || "Error " + res.status);
@@ -193,5 +193,10 @@ export const merchantAPI = {
   getSurplusFoodDetail: (id) => request("/merchant/surplus-food/" + id),
   deleteSurplusFood: (id) => request("/merchant/surplus-food/" + id, { method: "DELETE" }),
   getNotifications: () => request("/merchant/notif"),
+  confirmPickup: (orderId, pickupCode) =>
+    request("/merchant/orders/" + encodeURIComponent(orderId) + "/pickup", {
+      method: "POST",
+      body: JSON.stringify({ pickup_code: pickupCode }),
+    }),
   getExploreData: () => request("/explore"),
 };

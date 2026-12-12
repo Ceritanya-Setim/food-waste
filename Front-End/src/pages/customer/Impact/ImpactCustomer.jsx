@@ -14,21 +14,17 @@ export default function ImpactPage() {
   const [impact, setImpact] = useState(null);
   const [loading, setLoading] = useState(isConsumer);
   const [error, setError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
-    if (!isConsumer) {
-      setLoading(false);
-      setImpact(null);
-      return undefined;
-    }
+    if (!isConsumer) return undefined;
     let cancelled = false;
-    setLoading(true);
     customerAPI.getImpact()
       .then((data) => { if (!cancelled) setImpact(data); })
       .catch((err) => { if (!cancelled) setError(err.message || "Data dampak belum dapat dimuat."); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [isConsumer]);
+  }, [isConsumer, reloadKey]);
 
   const stats = [
     { label: "Paket dalam pesanan tercatat", value: impact ? number(impact.foods_saved) : "—", detail: "Jumlah item pada pesanan yang tercatat berstatus picked_up" },
@@ -51,7 +47,7 @@ export default function ImpactPage() {
             <h2 className="text-xl font-extrabold text-[#163d2b]">Dampak dimulai dari satu paket</h2>
             <p className="mt-2 max-w-2xl text-sm leading-7 text-slate-600">Jelajahi paket surplus tanpa perlu masuk. Setelah memiliki akun dan melakukan transaksi, kamu dapat melihat ringkasan pesanan yang sudah dikonfirmasi pickup di sini.</p>
             <button type="button" onClick={() => navigate("/ExploreConsumer")} className="mt-5 rounded-full border border-[#163d2b] px-5 py-3 text-sm font-bold text-[#163d2b] hover:bg-[#163d2b] hover:text-white">Jelajahi paket</button>
-            <button type="button" onClick={() => navigate("/login")} className="ml-2 mt-5 rounded-full bg-[#163d2b] px-5 py-3 text-sm font-bold text-white hover:bg-[#26734d]">Masuk</button>
+            <button type="button" onClick={() => navigate("/login", { state: { from: { pathname: "/ImpactConsumer" } } })} className="ml-2 mt-5 rounded-full bg-[#163d2b] px-5 py-3 text-sm font-bold text-white hover:bg-[#26734d]">Masuk</button>
           </section>
         )}
 
@@ -71,9 +67,23 @@ export default function ImpactPage() {
             </section>
             <section className="mt-6 rounded-3xl bg-[#163d2b] p-6 text-white sm:p-8">
               <h2 className="text-xl font-extrabold">Transparansi perhitungan</h2>
-              <p className="mt-3 max-w-3xl text-sm leading-7 text-white/75">Angka di atas berasal dari transaksi yang tercatat di sistem. Saat ini backend belum menyimpan konfirmasi pickup secara terpisah, sehingga angka ini belum dapat dianggap sebagai bukti bahwa semua paket sudah diambil. FoodSave juga belum menampilkan konversi ke emisi, air, atau energi karena faktor perhitungannya belum tersedia.</p>
+              <p className="mt-3 max-w-3xl text-sm leading-7 text-white/75">Ringkasan ini hanya menghitung pesanan di akunmu yang status pickup-nya sudah dikonfirmasi. FoodSave belum menampilkan konversi ke emisi, air, atau energi karena faktor perhitungannya belum tersedia.</p>
             </section>
           </>
+        )}
+
+        {isConsumer && error && (
+          <button
+            type="button"
+            onClick={() => {
+              setError("");
+              setLoading(true);
+              setReloadKey((value) => value + 1);
+            }}
+            className="mt-4 rounded-full bg-[#163d2b] px-5 py-3 text-sm font-bold text-white hover:bg-[#26734d]"
+          >
+            Coba muat ulang
+          </button>
         )}
 
       </main>

@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Login } from "./pages/LoginPage";
 import { Register } from "./pages/RegisterPage";
 import { PickRole } from "./pages/PickRole";
@@ -79,9 +79,30 @@ function GuestOnly({ children }) {
 }
 
 function AppRoutes() {
+  const location = useLocation();
   // Registration details stay in memory only while the user selects a role.
   // They are never written to localStorage or sessionStorage.
   const [pendingRegistration, setPendingRegistration] = useState(null);
+
+  useEffect(() => {
+    const routeTitles = {
+      "/": "Beranda",
+      "/LoginPage": "Masuk",
+      "/login": "Masuk",
+      "/RegisterPage": "Daftar",
+      "/register": "Daftar",
+      "/PickRole": "Pilih Tipe Akun",
+      "/DashboardConsumer": "Beranda",
+      "/CartConsumer": "Pesanan Saya",
+      "/ProfileConsumer": "Profil Saya",
+      "/ExploreConsumer": "Jelajahi Paket",
+      "/ImpactConsumer": "Dampak FoodSave",
+      "/ExploreMerchant": "Jelajahi",
+      "/MerchantDashboard": "Dashboard Merchant",
+    };
+    const title = routeTitles[location.pathname] || "FoodSave";
+    document.title = title === "FoodSave" ? title : `${title} | FoodSave`;
+  }, [location.pathname]);
 
   return (
     <Routes>

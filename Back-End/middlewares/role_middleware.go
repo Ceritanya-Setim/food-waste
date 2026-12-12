@@ -1,10 +1,13 @@
 package middlewares
 
 import (
+	"backend/database"
 	"backend/models"
+	"errors"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 func MerchantOnly() gin.HandlerFunc {
@@ -30,6 +33,25 @@ func CustomerOnly() gin.HandlerFunc {
 			c.JSON(http.StatusForbidden, gin.H{
 				"error": "Only customer can access this endpoint",
 			})
+			c.Abort()
+			return
+		}
+
+		userID, ok := c.Get("user_id")
+		if !ok {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Customer account is inactive"})
+			c.Abort()
+			return
+		}
+		var user models.User
+		err := database.DB.Select("id").Where("id = ?", userID).First(&user).Error
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Customer account is inactive"})
+			c.Abort()
+			return
+		}
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to verify customer account"})
 			c.Abort()
 			return
 		}

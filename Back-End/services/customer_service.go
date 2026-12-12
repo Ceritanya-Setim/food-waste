@@ -6,6 +6,15 @@ import (
 	"backend/utils"
 	"errors"
 	"mime/multipart"
+	"strings"
+
+	"github.com/google/uuid"
+	"gorm.io/gorm"
+)
+
+var (
+	ErrCustomerHasActiveOrders = errors.New("Selesaikan atau batalkan pesanan yang masih berjalan sebelum menghapus akun.")
+	ErrCustomerAccountNotFound = errors.New("user not found")
 )
 
 func GetCustomerProfileService(
@@ -52,7 +61,7 @@ func UpdateCustomerProfileService(
 			return dto.CustomerProfileResponse{},
 				err
 		}
-		req.ProfileImageURL = imageURL
+		req.ProfileImageURL = strings.TrimPrefix(imageURL, "http://localhost:5000")
 	}
 
 	updates := map[string]interface{}{}
@@ -108,4 +117,29 @@ func UpdateCustomerProfileService(
 	return GetCustomerProfileService(
 		userID,
 	)
+}
+
+func DeleteCustomerAccountService(userID string) (bool, error) {
+	passwordHash, err := utils.HashPassword(uuid.NewString())
+	if err != nil {
+		return false, errors.New("failed to secure deleted account")
+	}
+
+	profileImageURL, err := repositories.AnonymizeCustomerAccount(userID, passwordHash)
+	if errors.Is(err, repositories.ErrUserHasActiveOrders) {
+		return false, ErrCustomerHasActiveOrders
+	}
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return false, ErrCustomerAccountNotFound
+	}
+	if err != nil {
+		return false, errors.New("failed to anonymize customer account")
+	}
+
+	if profileImageURL != "" {
+		if err := utils.RemoveStoredProfileImage(profileImageURL); err != nil {
+			return true, nil
+		}
+	}
+	return false, nil
 }

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { authAPI, normalizeRole, saveAuth } from "../services/api";
+import { getCustomerDestination } from "../services/auth-routing";
 
 // ── ICONS ──────────────────────────────────────────────
 const CheckIcon = () => (
@@ -10,7 +11,7 @@ const CheckIcon = () => (
 );
 const LeafIcon = () => (
   <svg viewBox="0 0 24 24" fill="white" className="w-5 h-5">
-    <path d="M17 8C8 10 5.9 16.17 3.82 19.34L5.71 21l1-1C7.38 19.33 9 19 9c2 0 4-2 6-2s3.5 1 3.5 1L21 14c0-6-4-6-4-6z" />
+    <path d="M17 8C8 10 5.9 16.17 3.82 19.34L5.71 21l1-1C7.38 19.33 8 19 9 19c2 0 4-2 6-2s3.5 1 3.5 1L21 14c0-6-4-6-4-6z" />
   </svg>
 );
 const CartIcon = () => (
@@ -40,6 +41,7 @@ export const PickRole = ({ pendingRegistration, onRegistrationComplete }) => {
   const [error, setError] = useState("");
   const [timeoutInfo, setTimeoutInfo] = useState(null);
   const navigate = useNavigate();
+  const location = useLocation();
 
   const doRegister = async (role) => {
     if (!pendingRegistration || loading) return;
@@ -66,7 +68,9 @@ export const PickRole = ({ pendingRegistration, onRegistrationComplete }) => {
       saveAuth(auth.token, authenticatedRole);
       onRegistrationComplete?.();
       navigate(
-        authenticatedRole === "merchant" ? "/MerchantDashboard" : "/DashboardConsumer",
+        authenticatedRole === "merchant"
+          ? "/MerchantDashboard"
+          : getCustomerDestination(location.state?.from),
         { replace: true }
       );
     } catch (err) {
@@ -94,6 +98,7 @@ export const PickRole = ({ pendingRegistration, onRegistrationComplete }) => {
           replace: true,
           state: {
             notice: "Akun berhasil dibuat. Login otomatis gagal, silakan masuk menggunakan email dan password yang baru didaftarkan.",
+            from: getCustomerDestination(location.state?.from),
           },
         });
         return;
@@ -122,7 +127,10 @@ export const PickRole = ({ pendingRegistration, onRegistrationComplete }) => {
     }
 
     setTimeoutInfo(null);
-    navigate("/login", { replace: true, state: { notice } });
+    navigate("/login", {
+      replace: true,
+      state: { notice, from: getCustomerDestination(location.state?.from) },
+    });
   };
 
   // PickRole is only the second step of registration, never a way to assign
@@ -132,14 +140,14 @@ export const PickRole = ({ pendingRegistration, onRegistrationComplete }) => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-br from-emerald-50 via-green-50 to-white font-sans">
+    <div className="min-h-screen flex flex-col bg-[#f5f8f1] font-sans">
       {/* ── NAVBAR ── */}
-      <nav className="sticky top-0 z-50 flex items-center justify-between px-8 h-16 bg-white border-b border-gray-100 shadow-sm">
+      <nav className="sticky top-0 z-50 flex items-center justify-between px-8 h-16 bg-white border-b border-emerald-100 shadow-sm">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 bg-green-500 rounded-xl flex items-center justify-center flex-shrink-0">
+          <div className="w-9 h-9 bg-[#163d2b] rounded-xl flex items-center justify-center flex-shrink-0">
             <LeafIcon />
           </div>
-          <span className="text-[17px] font-bold text-gray-900 tracking-tight">FoodSave</span>
+          <span className="text-[17px] font-bold text-[#163d2b] tracking-tight">FoodSave</span>
         </div>
         <div className="flex items-center gap-1">
           <span className="px-4 py-2 rounded-lg text-sm font-medium text-gray-500">Pilih tipe akun</span>
@@ -153,7 +161,7 @@ export const PickRole = ({ pendingRegistration, onRegistrationComplete }) => {
       {/* ── MAIN CONTENT ── */}
       <div className="flex-1 flex flex-col items-center px-6 py-16">
         <div className="text-center mb-12">
-          <h2 className="text-4xl font-extrabold text-slate-900 tracking-tight mb-3">Pilih tipe akun</h2>
+          <h2 className="text-4xl font-extrabold text-[#163d2b] tracking-tight mb-3">Pilih tipe akun</h2>
           <p className="text-base text-slate-500">Pilih peran akun untuk melanjutkan pendaftaran FoodSave.</p>
         </div>
 
@@ -167,7 +175,7 @@ export const PickRole = ({ pendingRegistration, onRegistrationComplete }) => {
           {/* ── Card Pembeli ── */}
           <div
             onClick={() => setSelected("customer")}
-            className={`bg-white rounded-2xl overflow-hidden cursor-pointer transition-all duration-200 border-2 shadow-sm hover:shadow-xl hover:-translate-y-0.5 ${selected === "customer" ? "border-green-500 shadow-green-100" : "border-transparent"}`}
+            className={`bg-white rounded-2xl overflow-hidden cursor-pointer transition-all duration-200 border-2 shadow-sm hover:shadow-xl hover:-translate-y-0.5 ${selected === "customer" ? "border-[#26734d] shadow-[#eaf3e8]" : "border-transparent"}`}
           >
             <div className="relative h-56 overflow-hidden">
               <img src="https://media.istockphoto.com/id/2000117676/photo/here-try-some-tacos-are-super-tasty.jpg?s=612x612&w=0&k=20&c=cPSqg040qMkg5uYiKUhqg7QJkwwNR9_ZYbnzlZ2-rF8=" alt="Pembeli" className="w-full h-full object-cover" />
@@ -189,7 +197,7 @@ export const PickRole = ({ pendingRegistration, onRegistrationComplete }) => {
               <button
                 type="button"
                 onClick={(event) => { event.stopPropagation(); setSelected("customer"); }}
-                className={`w-full py-3.5 rounded-xl text-sm font-bold border transition ${selected === "customer" ? "bg-green-50 border-green-500 text-green-700" : "bg-slate-50 border-slate-200 text-slate-800 hover:bg-green-50 hover:border-green-200"}`}
+                className={`w-full py-3.5 rounded-xl text-sm font-bold border transition ${selected === "customer" ? "bg-[#eaf3e8] border-[#26734d] text-[#163d2b]" : "bg-slate-50 border-slate-200 text-slate-800 hover:bg-[#eaf3e8] hover:border-[#d5e6d2]"}`}
               >
                 Pilih sebagai Pembeli
               </button>
@@ -233,14 +241,14 @@ export const PickRole = ({ pendingRegistration, onRegistrationComplete }) => {
           type="button"
           onClick={handleRoute}
           disabled={!selected || loading}
-          className={`flex items-center gap-2 px-14 py-4 rounded-xl text-base font-bold transition-all duration-200 ${selected && !loading ? "bg-green-500 text-white shadow-lg shadow-green-200 hover:bg-green-600 hover:-translate-y-0.5" : "bg-gray-200 text-gray-400 cursor-not-allowed"}`}
+          className={`flex items-center gap-2 px-14 py-4 rounded-xl text-base font-bold transition-all duration-200 ${selected === "customer" && !loading ? "bg-[#163d2b] text-white shadow-lg shadow-[#163d2b]/20 hover:bg-[#26734d] hover:-translate-y-0.5" : selected === "merchant" && !loading ? "bg-green-500 text-white shadow-lg shadow-green-200 hover:bg-green-600 hover:-translate-y-0.5" : "bg-gray-200 text-gray-400 cursor-not-allowed"}`}
         >
           {loading ? "Memproses..." : <>Buat akun <span>→</span></>}
         </button>
       </div>
 
       {/* ── SITE FOOTER ── */}
-      <footer className="flex items-center justify-between px-12 py-5 bg-white border-t border-gray-100">
+      <footer className="flex items-center justify-between px-12 py-5 bg-white border-t border-emerald-100">
         <p className="text-xs text-gray-400">© 2024 FoodSave. Semua Hak Dilindungi.</p>
         <div className="flex gap-6">
           <a className="text-xs text-gray-500 hover:text-green-500 cursor-pointer transition">Kebijakan Privasi</a>

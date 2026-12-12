@@ -5,12 +5,12 @@ import (
 	"backend/repositories"
 )
 
-func GetImpactService() (
+func GetImpactService(userID string) (
 	dto.ImpactResponse,
 	error,
 ) {
 
-	stats, err := repositories.GetImpactStats()
+	stats, err := repositories.GetImpactStats(userID)
 
 	if err != nil {
 

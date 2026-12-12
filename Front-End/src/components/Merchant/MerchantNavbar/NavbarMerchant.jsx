@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from "react-router-dom";
 import { LeafIcon, NotificationIcon } from "../../Icons";
-import { imageURL } from "../../../services/api";
+import { clearAuth, imageURL } from "../../../services/api";
 
 const PROFILE_FALLBACK = "https://images.unsplash.com/photo-1511367461989-f85a21fda167?auto=format&fit=crop&q=80&w=80";
 
@@ -39,11 +39,8 @@ export default function NavbarMerchant({
   notificationsFromBE = [] 
 }) {
   const [isNotifOpen, setIsNotifOpen] = useState(false);
-  const [imgError, setImgError]   = useState(false);
+  const [failedProfileImage, setFailedProfileImage] = useState(null);
   const notifRef = useRef(null);
-  console.log("=== DEBUG NAVBAR ===");
-  console.log("Data yang diterima Navbar:", notificationsFromBE);
-
   const getCleanNotif = () => {
     if (!notificationsFromBE) return [];
     if (Array.isArray(notificationsFromBE)) return notificationsFromBE;
@@ -62,10 +59,9 @@ export default function NavbarMerchant({
   const cleanNotifArray = getCleanNotif();
 
   // Filter jumlah counter status pending/waiting secara case-insensitive
-  const autoNotifCount = cleanNotifArray.filter((notif) => {
-    const statusUpper = notif?.status ? notif.status.toUpperCase() : "";
-    return statusUpper === "PENDING" || statusUpper === "WAITING";
-  }).length;
+  const autoNotifCount = cleanNotifArray.filter((notif) =>
+    ["pending_payment", "paid", "ready_for_pickup"].includes(String(notif?.status || "").toLowerCase())
+  ).length;
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -77,8 +73,6 @@ export default function NavbarMerchant({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  useEffect(() => { setImgError(false); }, [profileData]);
-
   const profileImgSrc = profileData?.profile_image_url
     ? imageURL(profileData.profile_image_url)
     : null;
@@ -88,9 +82,8 @@ export default function NavbarMerchant({
     : "M";
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
+    clearAuth();
     sessionStorage.clear();
-    console.log("User logged out");
   };
 
   return (
@@ -99,7 +92,7 @@ export default function NavbarMerchant({
 
         {/* Brand Logo & Text */}
         <Link
-          to="/merchant/dashboard"
+          to="/MerchantDashboard"
           className="flex items-center gap-3 cursor-pointer select-none"
           onClick={() => setActivePage && setActivePage("dashboard")}
         >
@@ -168,8 +161,15 @@ export default function NavbarMerchant({
                     <p className="text-xs text-slate-400 text-center py-8">Tidak ada notifikasi baru</p>
                   ) : (
                     cleanNotifArray.map((notif) => {
-                      const statusUpper = notif?.status ? notif.status.toUpperCase() : "";
-                      const isUnread = statusUpper === "PENDING" || statusUpper === "WAITING";
+                      const status = String(notif?.status || "").toLowerCase();
+                      const isUnread = ["pending_payment", "paid", "ready_for_pickup"].includes(status);
+                      const statusLabel = {
+                        pending_payment: "menunggu pembayaran",
+                        paid: "sudah dibayar",
+                        ready_for_pickup: "siap diambil",
+                        picked_up: "sudah diambil",
+                        completed: "selesai",
+                      }[status] || status.replaceAll("_", " ");
 
                       return (
                         <div
@@ -183,8 +183,7 @@ export default function NavbarMerchant({
                           </div>
                           <div className="flex-1 flex flex-col gap-0.5">
                             <p className="text-xs text-slate-700 leading-relaxed">
-                              Pesanan baru dari <span className="font-semibold text-slate-900">{notif.name || "Pelanggan"}</span>! Total <span className="font-medium text-green-600">{formatRupiah(notif.total_price)}</span>. 
-                              {notif.pickup_code && <span> (Kode: <span className="font-mono bg-slate-100 px-1 py-0.5 rounded text-[11px] font-bold">{notif.pickup_code}</span>)</span>}
+                              Pesanan <span className="font-semibold">{statusLabel}</span> dari <span className="font-semibold text-slate-900">{notif.name || "Pelanggan"}</span>. Total <span className="font-medium text-green-600">{formatRupiah(notif.total_price)}</span>.
                             </p>
                             <span className="text-[10px] text-slate-400">{formatTimeAgo(notif.order_time)}</span>
                           </div>
@@ -213,12 +212,12 @@ export default function NavbarMerchant({
             onClick={() => setActivePage && setActivePage('profile')}
             title={profileData?.full_name || "Profil"}
           >
-            {profileImgSrc && !imgError ? (
+            {profileImgSrc && profileImgSrc !== failedProfileImage ? (
               <img
                 src={profileImgSrc}
                 alt={profileData?.full_name || "Profil"}
                 className="w-full h-full object-cover"
-                onError={() => setImgError(true)}
+                onError={() => setFailedProfileImage(profileImgSrc)}
               />
             ) : (
               <span className="w-full h-full rounded-full bg-blue-100 text-blue-900 font-extrabold text-xs grid place-items-center">
