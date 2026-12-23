@@ -32,7 +32,7 @@ func GetImpactStats() (
 		`).
 		Where(
 			"orders.status = ?",
-			models.OrderCompleted,
+			models.OrderPickedUp,
 		).
 		Scan(&stats.FoodsSaved).
 		Error; err != nil {
@@ -46,7 +46,7 @@ func GetImpactStats() (
 			COALESCE(
 				SUM(
 					(
-						surplus_foods.original_price
+						COALESCE(order_items.original_price_snapshot, surplus_foods.original_price)
 						-
 						order_items.price_per_item
 					)
@@ -67,7 +67,7 @@ func GetImpactStats() (
 		`).
 		Where(
 			"orders.status = ?",
-			models.OrderCompleted,
+			models.OrderPickedUp,
 		).
 		Scan(&stats.MoneySaved).
 		Error; err != nil {
@@ -81,7 +81,7 @@ func GetImpactStats() (
 		Table("orders").
 		Where(
 			"status = ?",
-			models.OrderCompleted,
+			models.OrderPickedUp,
 		).
 		Count(&completedOrders).
 		Error; err != nil {

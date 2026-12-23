@@ -7,35 +7,15 @@ import (
 	"errors"
 )
 
-func GetSurplusFoods(
-	req dto.SurplusFoodRequest,
-) ([]dto.SurplusFoodResponse, error) {
-
-	foods, err :=
-		repositories.FindSurplusFoods(req)
-
+func GetSurplusFoods(req dto.SurplusFoodRequest) ([]dto.SurplusFoodResponse, error) {
+	foods, err := repositories.FindSurplusFoods(req)
 	if err != nil {
-
-		return nil,
-			errors.New(
-				"failed to fetch surplus foods",
-			)
+		return nil, errors.New("failed to fetch surplus foods")
 	}
-
-	response := make(
-		[]dto.SurplusFoodResponse,
-		0,
-		len(foods),
-	)
-
+	response := make([]dto.SurplusFoodResponse, 0, len(foods))
 	for _, food := range foods {
-
-		response = append(
-			response,
-			mapSurplusFoodResponse(food),
-		)
+		response = append(response, mapSurplusFoodResponse(food))
 	}
-
 	return response, nil
 }
 
@@ -44,54 +24,60 @@ func GetFoodDetailService(foodID string, userLat float64, userLon float64) (dto.
 	if err != nil {
 		return dto.FoodDetailResponse{}, err
 	}
-
 	reviews, err := repositories.GetReviewsByFoodID(foodID)
 	if err != nil {
 		return dto.FoodDetailResponse{}, err
 	}
 
 	var distancePtr *float64
-
-	if userLat != 0 && userLon != 0 {
-		dist := utils.CalculateDistance(
-			userLat, userLon,
-			food.BusinessLocation.Latitude, food.BusinessLocation.Longitude,
-		)
-		distancePtr = &dist
+	if userLat >= -90 && userLat <= 90 && userLon >= -180 && userLon <= 180 && (userLat != 0 || userLon != 0) {
+		distance := utils.CalculateDistance(userLat, userLon, food.BusinessLocation.Latitude, food.BusinessLocation.Longitude)
+		distancePtr = &distance
 	}
 
-	totalReviewers := len(reviews)
-	var sumRating int
-	var avgRating float64
-
-	var reviewResponses []dto.ReviewResponse
-	for _, rev := range reviews {
-		sumRating += rev.Rating
-
+	reviewResponses := make([]dto.ReviewResponse, 0, len(reviews))
+	sumRating := 0
+	for _, review := range reviews {
+		sumRating += review.Rating
 		reviewResponses = append(reviewResponses, dto.ReviewResponse{
-			ReviewerName: rev.User.FullName,
-			Rating:       rev.Rating,
-			Comment:      rev.Comment,
+			ReviewerName: review.User.FullName,
+			ReviewDate: review.CreatedAt.Format("2006-01-02"),
+			Rating: review.Rating,
+			Comment: review.Comment,
 		})
 	}
-
-	if totalReviewers > 0 {
-		avgRating = float64(sumRating) / float64(totalReviewers)
+	averageRating := 0.0
+	if len(reviews) > 0 {
+		averageRating = float64(sumRating) / float64(len(reviews))
 	}
 
-	response := dto.FoodDetailResponse{
-		SurplusFoodName:   food.Title,
-		BusinessName:      food.BusinessLocation.Business.BusinessName,
-		DistanceKM:        distancePtr,
-		OriginalPrice:     food.OriginalPrice,
-		DiscountPrice:     food.DiscountPrice,
+	location := food.BusinessLocation
+	return dto.FoodDetailResponse{
+		SurplusFoodID: food.ID,
+		SurplusFoodName: food.Title,
+		PackageCategory: string(food.PackageCategory),
+		EstimatedPortions: food.EstimatedPortions,
+		AllergenInfo: food.AllergenInfo,
+		Description: food.Description,
+		BusinessName: location.Business.BusinessName,
+		DistanceKM: distancePtr,
+		OriginalPrice: food.OriginalPrice,
+		DiscountPrice: food.DiscountPrice,
 		QuantityRemaining: food.QuantityRemaining,
-		Latitude:          food.BusinessLocation.Latitude,
-		Longitude:         food.BusinessLocation.Longitude,
-		TotalReviewers:    totalReviewers,
-		AverageRating:     avgRating,
-		Reviews:           reviewResponses,
-	}
-
-	return response, nil
+		ExpiryTime: food.ExpiryTime,
+		Pickup: dto.PickupLocationResponse{
+			BusinessLocationID: location.ID,
+			Address: location.Address,
+			City: location.City,
+			Province: location.Province,
+			PostalCode: location.PostalCode,
+			PickupStartTime: food.PickupStartTime,
+			PickupEndTime: food.PickupEndTime,
+		},
+		Latitude: location.Latitude,
+		Longitude: location.Longitude,
+		TotalReviewers: len(reviews),
+		AverageRating: averageRating,
+		Reviews: reviewResponses,
+	}, nil
 }
