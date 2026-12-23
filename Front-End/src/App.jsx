@@ -1,23 +1,25 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { useState } from "react";
 import { Login } from "./pages/LoginPage";
 import { Register } from "./pages/RegisterPage";
 import { PickRole } from "./pages/PickRole";
-import ConsumerDashboard from "./pages/Consumer/DashboardConsumer";
-import ExploreConsumer from "./pages/Consumer/ExploreConsumer";
+import ConsumerDashboard from "./pages/customer/Dashboard/DashboardCustomer";
+import ExploreConsumer from "./pages/customer/Explore/ExploreCustomer";
 import ExploreMerchant from "./pages/Merchant/ExploreMerchant";
-import ImpactConsumer from "./pages/Consumer/ImpactConsumer";
-import CartFlow from "./components/Consumer/ConsumerCart/ConsumerCart";
-import ProfileConsumer from "./components/Consumer/ProfileConsumer/ProfileConsumer";
-import NavbarConsumer from "./components/Consumer/ConsumerNavbar/NavbarConsumer";
+import ImpactConsumer from "./pages/customer/Impact/ImpactCustomer";
+import CartFlow from "./components/customer/Cart/CartCustomer";
+import ProfileConsumer from "./components/customer/Profile/ProfileCustomer";
+import NavbarConsumer from "./components/customer/Navbar/NavbarCustomer";
+import CustomerFooter from "./components/customer/CustomerFooter";
 import { MerchantDashboard } from "./pages/Merchant/MerchantDashboard";
 
 function ConsumerCartPage() {
   const [activePage, setActivePage] = useState("cart");
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="customer-page min-h-screen bg-[#f5f8f1]">
       <NavbarConsumer activePage={activePage} setActivePage={setActivePage} cartCount={0} />
       <CartFlow />
+      <CustomerFooter />
     </div>
   );
 }
@@ -25,18 +27,29 @@ function ConsumerCartPage() {
 function ConsumerProfilePage() {
   const [activePage, setActivePage] = useState("profile");
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="customer-page min-h-screen bg-[#f5f8f1]">
       <NavbarConsumer activePage={activePage} setActivePage={setActivePage} cartCount={0} />
       <ProfileConsumer />
+      <CustomerFooter />
     </div>
   );
+}
+
+function RequireConsumer({ children }) {
+  const location = useLocation();
+  const token = localStorage.getItem("token");
+  const role = localStorage.getItem("role");
+
+  if (token && role === "consumer") return children;
+  if (token && role === "merchant") return <Navigate to="/MerchantDashboard" replace />;
+  return <Navigate to="/login" replace state={{ from: { pathname: location.pathname, search: location.search } }} />;
 }
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Login />} />
+        <Route path="/" element={<Navigate to="/DashboardConsumer" replace />} />
         <Route path="/LoginPage" element={<Login />} />
         <Route path="/login" element={<Login />} />
         <Route path="/RegisterPage" element={<Register />} />
@@ -45,8 +58,8 @@ function App() {
 
         {/* Halaman Dashboard sesuai Role */}
         <Route path="/DashboardConsumer" element={<ConsumerDashboard />} />
-        <Route path="/CartConsumer" element={<ConsumerCartPage />} />
-        <Route path="/ProfileConsumer" element={<ConsumerProfilePage />} />
+        <Route path="/CartConsumer" element={<RequireConsumer><ConsumerCartPage /></RequireConsumer>} />
+        <Route path="/ProfileConsumer" element={<RequireConsumer><ConsumerProfilePage /></RequireConsumer>} />
         <Route path="/ExploreMerchant" element={<ExploreMerchant />} />
         <Route path="/ExploreConsumer" element={<ExploreConsumer />} />
         <Route path="/ImpactConsumer" element={<ImpactConsumer />} />

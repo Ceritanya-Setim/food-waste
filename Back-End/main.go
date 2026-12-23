@@ -3,6 +3,7 @@ package main
 import (
 	"backend/database"
 	"backend/routes"
+	"backend/services"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -26,5 +27,6 @@ func main() {
 	r := gin.Default()
 	r.Use(corsMiddleware())
 	routes.SetupRoutes(r)
+	services.StartPendingPaymentExpiryWorker()
 	r.Run(":5000")
 }
