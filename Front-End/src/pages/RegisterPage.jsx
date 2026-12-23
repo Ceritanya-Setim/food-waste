@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { authAPI } from "../services/api";
+import { useLocation, useNavigate } from "react-router-dom";
+import { getCustomerDestination } from "../services/auth-routing";
 
 // ── ICONS ──────────────────────────────────────────────
 const LeafIcon = () => (
@@ -26,33 +26,44 @@ const EyeIcon = ({ open }) =>
   );
 
 // ── COMPONENT ──────────────────────────────────────────
-export const Register = () => {
+export const Register = ({ onContinue, initialRegistration }) => {
   const navigate = useNavigate();
-  const [form, setForm] = useState({
-    name: "",
-    phone: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
+  const location = useLocation();
+  const [form, setForm] = useState(() => ({
+    name: initialRegistration?.full_name || "",
+    phone: initialRegistration?.phone_number || "",
+    email: initialRegistration?.email || "",
+    password: initialRegistration?.password || "",
+    confirmPassword: initialRegistration?.password || "",
     agree: false,
-  });
-  const [showPass, setShowPass]       = useState(false);
+  }));
+  const [showPass, setShowPass] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
-  // ↓↓ HANYA INI YANG DITAMBAH ↓↓
   const [loading, setLoading] = useState(false);
-  const [error, setError]     = useState("");
+  const [error, setError] = useState("");
 
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setForm((prev) => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
+  const handleChange = (event) => {
+    const { name, value, type, checked } = event.target;
+    setForm((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value,
+    }));
     if (error) setError("");
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = (event) => {
+    event.preventDefault();
 
     if (form.password !== form.confirmPassword) {
       setError("Password dan konfirmasi password tidak sama.");
+      return;
+    }
+    if (form.password.length < 6) {
+      setError("Password minimal harus terdiri dari 6 karakter.");
+      return;
+    }
+    if (typeof onContinue !== "function") {
+      setError("Alur registrasi belum siap. Silakan muat ulang halaman.");
       return;
     }
 
@@ -60,157 +71,204 @@ export const Register = () => {
     setError("");
 
     try {
-      sessionStorage.setItem("pendingRegister", JSON.stringify({
-        full_name:    form.name.trim(),
+      onContinue({
+        full_name: form.name.trim(),
         phone_number: form.phone.trim(),
-        email:        form.email.trim(),
-        password:     form.password,
-      }));
-      navigate("/PickRole");
+        email: form.email.trim().toLowerCase(),
+        password: form.password,
+      });
+      navigate("/PickRole", { state: { from: getCustomerDestination(location.state?.from) } });
     } catch (err) {
-      setError(err.message || "Terjadi kesalahan, coba lagi.");
+      setError(err.message || "Data registrasi gagal disiapkan. Silakan coba lagi.");
     } finally {
       setLoading(false);
     }
   };
 
-  // Class input yang dipakai berulang — sama persis dengan aslinya
   const inputClass =
-    "w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-green-500 focus:bg-white focus:ring-2 focus:ring-green-500/20 transition";
+    "w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#26734d] focus:bg-white focus:ring-2 focus:ring-[#26734d]/20 transition";
 
   const inputWithIconClass =
-    "w-full pl-4 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-green-500 focus:bg-white focus:ring-2 focus:ring-green-500/20 transition";
+    "w-full pl-4 pr-11 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-[#26734d] focus:bg-white focus:ring-2 focus:ring-[#26734d]/20 transition";
 
-  // ↑↑ SELESAI — JSX di bawah ini 100% sama persis dengan aslinya ↑↑
   return (
     <div className="flex min-h-screen font-sans bg-white">
-
       {/* ── LEFT PANEL ── */}
       <div className="hidden md:flex w-1/2 relative overflow-hidden flex-shrink-0">
-        <div className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=900&q=80')" }} />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/70" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#75a982] via-[#26734d] to-[#163d2b]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/50" />
         <div className="relative z-10 flex flex-col justify-end h-full p-12">
           <div className="flex items-center gap-3 mb-8">
-            <div className="w-11 h-11 bg-orange-500 rounded-xl flex items-center justify-center">
+            <div className="w-11 h-11 bg-white/15 rounded-xl flex items-center justify-center">
               <LeafIcon />
             </div>
             <span className="text-white text-xl font-bold">FoodSave</span>
           </div>
           <h2 className="text-white text-4xl font-extrabold leading-tight tracking-tight mb-4">
-            Makan Enak,<br />Kurangi Sampah.
+            Mulai kurangi<br />sampah makanan<br />hari ini.
           </h2>
           <p className="text-white/70 text-sm leading-relaxed max-w-sm">
-            Setiap porsi yang Anda selamatkan membantu bumi kita menjadi lebih hijau dan berkelanjutan.
+            Bergabunglah dengan komunitas yang menghemat biaya makan sekaligus membantu mengurangi food waste.
           </p>
         </div>
       </div>
 
       {/* ── RIGHT PANEL ── */}
-      <div className="flex-1 flex flex-col justify-between px-8 md:px-16 py-12">
+      <div className="flex-1 flex flex-col justify-center px-6 sm:px-8 md:px-16 py-10 md:py-12">
         <div className="w-full max-w-md mx-auto">
+          <div className="mb-8 flex items-center gap-3 md:hidden">
+            <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#163d2b]">
+              <LeafIcon />
+            </div>
+            <span className="text-lg font-extrabold text-[#163d2b]">FoodSave</span>
+          </div>
+          <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#26734d]">Mulai perjalananmu</p>
           <h1 className="text-3xl font-extrabold text-slate-900 mb-2 tracking-tight">
             Daftar Akun Baru
           </h1>
-          <p className="text-slate-500 text-sm mb-9">
+          <p className="text-slate-500 text-sm mb-7 leading-relaxed">
             Bergabung dengan FoodSave untuk mengurangi food waste
           </p>
 
-          {/* Error banner — satu-satunya elemen baru di JSX */}
           {error && (
-            <div className="mb-5 px-4 py-3 bg-red-50 border border-red-200 text-red-600 text-sm rounded-xl">
+            <div role="alert" className="mb-5 px-4 py-3 bg-red-50 border border-red-200 text-red-600 text-sm rounded-xl">
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-
-            {/* Nama Lengkap */}
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-sm font-semibold text-slate-700 mb-2">Nama Lengkap</label>
-              <input type="text" name="name" placeholder="Masukkan nama lengkap Anda"
-                value={form.name} onChange={handleChange} required className={inputClass} />
+              <input
+                type="text"
+                name="name"
+                autoComplete="name"
+                placeholder="Masukkan nama lengkap Anda"
+                value={form.name}
+                onChange={handleChange}
+                maxLength={120}
+                required
+                className={inputClass}
+              />
             </div>
 
-            {/* No. HP — field baru, diperlukan BE */}
             <div>
               <label className="block text-sm font-semibold text-slate-700 mb-2">Nomor HP</label>
-              <input type="tel" name="phone" placeholder="08xxxxxxxxxx"
-                value={form.phone} onChange={handleChange} required className={inputClass} />
+              <input
+                type="tel"
+                name="phone"
+                autoComplete="tel"
+                placeholder="08xxxxxxxxxx"
+                value={form.phone}
+                onChange={handleChange}
+                maxLength={30}
+                required
+                className={inputClass}
+              />
             </div>
 
-            {/* Email */}
             <div>
               <label className="block text-sm font-semibold text-slate-700 mb-2">Email</label>
-              <input type="email" name="email" placeholder="Alamat email aktif"
-                value={form.email} onChange={handleChange} required className={inputClass} />
+              <input
+                type="email"
+                name="email"
+                autoComplete="email"
+                placeholder="Alamat email aktif"
+                value={form.email}
+                onChange={handleChange}
+                autoCapitalize="none"
+                required
+                className={inputClass}
+              />
             </div>
 
-            {/* Password */}
             <div>
               <label className="block text-sm font-semibold text-slate-700 mb-2">
-                Password <span className="text-slate-400 font-normal">(min 6 karakter)</span>
+                Password                 <span className="text-slate-400 font-normal">(minimal 6 karakter)</span>
               </label>
               <div className="relative flex items-center">
-                <input type={showPass ? "text" : "password"} name="password"
-                  placeholder="Buat password kuat" value={form.password}
-                  onChange={handleChange} minLength={6} required className={inputWithIconClass} />
-                <button type="button" onClick={() => setShowPass((v) => !v)} tabIndex={-1}
-                  className="absolute right-3.5 text-slate-400 hover:text-slate-600 transition">
+                <input
+                  type={showPass ? "text" : "password"}
+                  name="password"
+                  autoComplete="new-password"
+                  placeholder="Buat password kuat"
+                  value={form.password}
+                  onChange={handleChange}
+                  minLength={6}
+                  required
+                  className={inputWithIconClass}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPass((value) => !value)}
+                  aria-label={showPass ? "Sembunyikan password" : "Tampilkan password"}
+                  className="absolute right-3.5 text-slate-400 hover:text-slate-600 transition"
+                >
                   <EyeIcon open={showPass} />
                 </button>
               </div>
             </div>
 
-            {/* Konfirmasi Password */}
             <div>
               <label className="block text-sm font-semibold text-slate-700 mb-2">Konfirmasi Password</label>
               <div className="relative flex items-center">
-                <input type={showConfirm ? "text" : "password"} name="confirmPassword"
-                  placeholder="Ulangi password Anda" value={form.confirmPassword}
-                  onChange={handleChange} required className={inputWithIconClass} />
-                <button type="button" onClick={() => setShowConfirm((v) => !v)} tabIndex={-1}
-                  className="absolute right-3.5 text-slate-400 hover:text-slate-600 transition">
+                <input
+                  type={showConfirm ? "text" : "password"}
+                  name="confirmPassword"
+                  autoComplete="new-password"
+                  placeholder="Ulangi password Anda"
+                  value={form.confirmPassword}
+                  onChange={handleChange}
+                  required
+                  className={inputWithIconClass}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirm((value) => !value)}
+                  aria-label={showConfirm ? "Sembunyikan konfirmasi password" : "Tampilkan konfirmasi password"}
+                  className="absolute right-3.5 text-slate-400 hover:text-slate-600 transition"
+                >
                   <EyeIcon open={showConfirm} />
                 </button>
               </div>
             </div>
 
-            {/* Checkbox */}
             <div className="flex items-start gap-3">
-              <input type="checkbox" id="agree" name="agree" checked={form.agree}
-                onChange={handleChange} required
-                className="mt-0.5 w-4 h-4 accent-green-500 cursor-pointer flex-shrink-0" />
+              <input
+                type="checkbox"
+                id="agree"
+                name="agree"
+                checked={form.agree}
+                onChange={handleChange}
+                required
+                className="mt-0.5 w-4 h-4 accent-[#26734d] cursor-pointer flex-shrink-0"
+              />
               <label htmlFor="agree" className="text-sm text-slate-500 leading-relaxed cursor-pointer">
                 Saya menyetujui syarat dan ketentuan yang berlaku.
               </label>
             </div>
 
-            {/* Submit — hanya tambah disabled + teks loading */}
-            <button type="submit" disabled={loading}
-              className="w-full py-3.5 bg-slate-900 hover:bg-slate-700 disabled:opacity-60 text-white font-bold rounded-xl transition hover:-translate-y-0.5 active:translate-y-0">
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3.5 bg-[#163d2b] hover:bg-[#26734d] disabled:opacity-60 text-white font-bold rounded-xl transition hover:-translate-y-0.5 active:translate-y-0"
+            >
               {loading ? "Memproses..." : "Daftar"}
             </button>
           </form>
 
           <p className="text-center text-sm text-slate-500 mt-6">
             Sudah punya akun?{" "}
-            <button onClick={() => navigate("/login")} className="text-orange-500 font-bold hover:underline">
+            <button onClick={() => navigate("/login", { state: { from: getCustomerDestination(location.state?.from) } })} className="text-[#26734d] font-bold hover:underline">
               Masuk di sini
             </button>
           </p>
         </div>
 
-        {/* ── SITE FOOTER ── */}
-        <div className="flex justify-between items-center max-w-md mx-auto w-full mt-10 pt-6 border-t border-slate-100">
-          <div className="flex gap-5">
-            <a className="text-xs text-slate-400 hover:text-slate-600 cursor-pointer">Bantuan</a>
-            <a className="text-xs text-slate-400 hover:text-slate-600 cursor-pointer">Privasi</a>
-          </div>
-          <span className="text-xs text-slate-400">© 2024 FoodSave Indonesia</span>
+        <div className="mx-auto mt-8 w-full max-w-md border-t border-slate-100 pt-5 text-center">
+          <p className="text-xs text-slate-400">Dengan mendaftar, kamu dapat memilih tipe akun pada langkah berikutnya.</p>
         </div>
       </div>
-
     </div>
   );
 };

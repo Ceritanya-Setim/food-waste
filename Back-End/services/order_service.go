@@ -4,13 +4,22 @@ import (
 	"backend/dto"
 	"backend/models"
 	"backend/repositories"
+	"crypto/subtle"
 	"errors"
 	"fmt"
 	"sort"
-	"time"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
+	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
+)
+
+var (
+	ErrMerchantOrderNotFound  = errors.New("order not found")
+	ErrInvalidPickupCode      = errors.New("pickup code does not match")
+	ErrOrderNotReadyForPickup = errors.New("order is not ready for pickup")
 )
 
 func GetOrderHistory(
@@ -22,15 +31,15 @@ func GetOrderHistory(
 ) {
 
 	validStatus := map[string]bool{
-		"all": true,
-		"completed": true, // Legacy UI filter; maps to confirmed pickup.
-		"picked_up": true,
-		"pending_payment": true,
-		"paid": true,
+		"all":              true,
+		"completed":        true, // Legacy UI filter; maps to confirmed pickup.
+		"picked_up":        true,
+		"pending_payment":  true,
+		"paid":             true,
 		"ready_for_pickup": true,
-		"cancelled": true,
-		"expired": true,
-		"refunded": true,
+		"cancelled":        true,
+		"expired":          true,
+		"refunded":         true,
 	}
 
 	if req.Status != "" &&
@@ -112,6 +121,13 @@ func CreateOrder(
 	}
 	defer tx.Rollback()
 
+	var customer models.User
+	if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
+		Where("id = ?", userID).
+		First(&customer).Error; err != nil {
+		return dto.OrderResponse{}, errors.New("customer account is no longer active")
+	}
+
 	now := time.Now()
 	totalPrice := 0
 	totalItems := 0
@@ -166,14 +182,14 @@ func CreateOrder(
 		unitPrice := food.DiscountPrice
 		originalPrice := food.OriginalPrice
 		orderItems = append(orderItems, models.OrderItem{
-			SurplusFoodID: food.ID,
-			Quantity: item.Quantity,
-			PricePerItem: food.DiscountPrice,
-			Subtotal: subtotal,
-			PackageNameSnapshot: &packageName,
+			SurplusFoodID:           food.ID,
+			Quantity:                item.Quantity,
+			PricePerItem:            food.DiscountPrice,
+			Subtotal:                subtotal,
+			PackageNameSnapshot:     &packageName,
 			PackageCategorySnapshot: &packageCategory,
-			UnitPriceSnapshot: &unitPrice,
-			OriginalPriceSnapshot: &originalPrice,
+			UnitPriceSnapshot:       &unitPrice,
+			OriginalPriceSnapshot:   &originalPrice,
 		})
 
 		food.QuantityRemaining -= item.Quantity
@@ -192,15 +208,15 @@ func CreateOrder(
 	pickupDeadline := pickupEnd
 	paymentDeadline := now.Add(15 * time.Minute)
 	order := models.Order{
-		UserID: userID,
+		UserID:             userID,
 		BusinessLocationID: req.BusinessLocationID,
-		TotalPrice: totalPrice,
-		Status: models.OrderPendingPayment,
-		PickupCode: "PICKUP-" + strings.ToUpper(uuid.NewString()[:8]),
-		OrderTime: now,
-		PickupTime: pickupStart,
-		PaymentDeadline: &paymentDeadline,
-		PickupDeadline: &pickupDeadline,
+		TotalPrice:         totalPrice,
+		Status:             models.OrderPendingPayment,
+		PickupCode:         "PICKUP-" + strings.ToUpper(uuid.NewString()[:8]),
+		OrderTime:          now,
+		PickupTime:         pickupStart,
+		PaymentDeadline:    &paymentDeadline,
+		PickupDeadline:     &pickupDeadline,
 	}
 	if err := repositories.CreateOrder(tx, &order); err != nil {
 		return dto.OrderResponse{}, errors.New("failed to create order")
@@ -216,11 +232,11 @@ func CreateOrder(
 	}
 
 	return dto.OrderResponse{
-		OrderID: order.ID,
-		PickupCode: order.PickupCode,
-		TotalPrice: order.TotalPrice,
-		Status: string(order.Status),
-		TotalItems: totalItems,
+		OrderID:         order.ID,
+		PickupCode:      order.PickupCode,
+		TotalPrice:      order.TotalPrice,
+		Status:          string(order.Status),
+		TotalItems:      totalItems,
 		PaymentDeadline: paymentDeadline,
 	}, nil
 }
@@ -245,15 +261,79 @@ func GetMerchantNotifications(merchantID string) (
 		notifications = append(
 			notifications,
 			dto.MerchantNotificationResponse{
-				OrderID:      row.OrderID,
-				CustomerName: row.CustomerName,
-				TotalPrice:   row.TotalPrice,
-				PickupCode:   row.PickupCode,
-				OrderTime:    row.OrderTime,
-				Status:       row.Status,
+				OrderID:        row.OrderID,
+				CustomerName:   row.CustomerName,
+				TotalPrice:     row.TotalPrice,
+				OrderTime:      row.OrderTime,
+				PickupTime:     row.PickupTime,
+				PickupDeadline: row.PickupDeadline,
+				PickedUpAt:     row.PickedUpAt,
+				Status:         row.Status,
 			},
 		)
 	}
 
 	return notifications, nil
+}
+
+func ConfirmMerchantPickup(merchantID, orderID, pickupCode string) (dto.MerchantPickupConfirmationResponse, error) {
+	tx := repositories.BeginTransaction()
+	if tx.Error != nil {
+		return dto.MerchantPickupConfirmationResponse{}, errors.New("failed to start pickup confirmation")
+	}
+	defer tx.Rollback()
+
+	order, err := repositories.FindMerchantOrderForUpdate(tx, orderID, merchantID)
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return dto.MerchantPickupConfirmationResponse{}, ErrMerchantOrderNotFound
+	}
+	if err != nil {
+		return dto.MerchantPickupConfirmationResponse{}, errors.New("failed to load merchant order")
+	}
+	if !pickupCodeMatches(order.PickupCode, pickupCode) {
+		return dto.MerchantPickupConfirmationResponse{}, ErrInvalidPickupCode
+	}
+	if order.Status == models.OrderPickedUp {
+		if err := tx.Commit().Error; err != nil {
+			return dto.MerchantPickupConfirmationResponse{}, errors.New("failed to finish pickup confirmation")
+		}
+		return merchantPickupResponse(order), nil
+	}
+	if err := validatePickupTransition(order.Status); err != nil {
+		return dto.MerchantPickupConfirmationResponse{}, err
+	}
+
+	now := time.Now()
+	order.Status = models.OrderPickedUp
+	order.PickedUpAt = &now
+	if err := tx.Save(&order).Error; err != nil {
+		return dto.MerchantPickupConfirmationResponse{}, errors.New("failed to confirm pickup")
+	}
+	if err := tx.Commit().Error; err != nil {
+		return dto.MerchantPickupConfirmationResponse{}, errors.New("failed to finish pickup confirmation")
+	}
+	return merchantPickupResponse(order), nil
+}
+
+func pickupCodeMatches(expected, provided string) bool {
+	expected = strings.ToUpper(strings.TrimSpace(expected))
+	provided = strings.ToUpper(strings.TrimSpace(provided))
+	return len(expected) > 0 &&
+		len(expected) == len(provided) &&
+		subtle.ConstantTimeCompare([]byte(expected), []byte(provided)) == 1
+}
+
+func validatePickupTransition(status models.OrderStatus) error {
+	if status != models.OrderReadyForPickup {
+		return ErrOrderNotReadyForPickup
+	}
+	return nil
+}
+
+func merchantPickupResponse(order models.Order) dto.MerchantPickupConfirmationResponse {
+	return dto.MerchantPickupConfirmationResponse{
+		OrderID:    order.ID,
+		Status:     string(order.Status),
+		PickedUpAt: order.PickedUpAt,
+	}
 }

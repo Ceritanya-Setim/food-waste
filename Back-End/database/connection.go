@@ -51,7 +51,6 @@ func Connect() {
 		log.Fatalf("Failed to initialize database: %v", err)
 	}
 
-	// Pastikan koneksi database benar-benar bisa digunakan.
 	sqlDB, err := db.DB()
 	if err != nil {
 		log.Fatalf("Failed to get database connection: %v", err)

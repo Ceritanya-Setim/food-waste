@@ -20,8 +20,12 @@ psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/migrations/001_customer_foun
 
 Do not run rollback after Customer package metadata, order lifecycle, or payment data has been populated unless that data is intentionally being discarded.
 
+For an initialized development database, apply `database/customer_functional_test_seed.sql` to refresh only the sample package dates and prices. The same seed update is included in `database/DB.sql` for a fresh database. Seed timestamps are stored as UTC so the UI displays the intended pickup hours in Jakarta. Do not apply test seed data to production.
+
 ## Customer API changes
 
+- `GET /customer/me` and `PUT /customer/me` read and update the authenticated Customer's profile. Profile image uploads are limited to 5 MB and JPG, JPEG, PNG, or WEBP.
+- `DELETE /customer/me` anonymizes profile fields and soft-deletes the account while preserving order/payment history. It returns `409 Conflict` while the Customer has an unpaid, paid-but-not-picked-up, refund-pending, or legacy pending order; the original email becomes available for registration again. This does not delete transaction data retained by Midtrans.
 - `GET /surplus-food` returns active, non-expired packages with remaining stock. `category` filters `surplus_foods.package_category`; business category remains separate.
 - `GET /surplus-food/:id` includes package category, estimated portions, allergen information, and complete pickup address and pickup window.
 - `POST /customer/order/` creates a `pending_payment` order, reserves stock inside a database transaction, snapshots package name/category/prices, and sets a 15-minute payment deadline. All packages must belong to one Merchant location and share an overlapping pickup window.
@@ -31,7 +35,9 @@ Do not run rollback after Customer package metadata, order lifecycle, or payment
 - A background worker expires unpaid `pending_payment` orders and restores reserved stock.
 - `GET /customer/order/:id` returns order details only to its owning Customer.
 - `POST /customer/order/:id/items/:itemId/review` accepts a rating from 1 to 5 only after the order status is `picked_up`.
-- Impact metrics count `picked_up`, not legacy `completed`.
+- Impact metrics are scoped to the authenticated Customer and count `picked_up`, not legacy `completed`.
+- `GET /merchant/notif` returns the Merchant's orders without exposing customer pickup codes. `POST /merchant/orders/:id/pickup` confirms a `ready_for_pickup` order only when the Merchant owns its location and the Customer-provided pickup code matches. Successful confirmation records `picked_up_at` and changes the order to `picked_up`.
+- Merchant dashboard revenue, sold quantity, and discount metrics include paid/ready/picked-up orders and exclude unpaid or cancelled orders.
 
 ## Midtrans configuration
 
@@ -50,8 +56,7 @@ The backend returns the Snap token and redirect URL to the authenticated Custome
 
 ## Deliberately deferred
 
-- Merchant-side pickup confirmation is not implemented. The review endpoint remains unavailable until an authorized existing/future process changes an order to `picked_up`.
-- Merchant frontend, Merchant routes/controllers/services, and Merchant package create/update flows are intentionally unchanged. New package metadata remains nullable until Merchant-side data entry is discussed and approved.
+- Merchant package create/update workflows and package metadata entry are outside this integration. New package metadata remains nullable until Merchant-side data entry is discussed and approved.
 - Refund initiation and automated reconciliation are not enabled. A late successful payment after stock reservation expiry is moved to `refund_pending` for manual reconciliation.
 - Existing seed rows include duplicate reviews, so a unique review constraint is deferred until legacy data is reconciled.
 

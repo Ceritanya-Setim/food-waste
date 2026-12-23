@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { customerAPI } from "../../../services/customer-api";
 
 const formatPrice = (value) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(value) || 0);
@@ -31,7 +32,7 @@ function OrderDetail({ order, onClose, onRefresh }) {
   const [comment, setComment] = useState("");
   const [notice, setNotice] = useState("");
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
@@ -45,9 +46,9 @@ function OrderDetail({ order, onClose, onRefresh }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [order.order_id]);
 
-  useEffect(() => { load(); }, [order.order_id]);
+  useEffect(() => { void load(); }, [load]);
 
   const cancelOrder = async () => {
     if (!window.confirm("Batalkan pesanan ini? Stok akan dilepas dan pembayaran yang masih pending akan dibatalkan.")) return;
@@ -100,8 +101,6 @@ function OrderDetail({ order, onClose, onRefresh }) {
     }
   };
 
-  const current = detail || order;
-
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 p-0 sm:items-center sm:p-5" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <section className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl" role="dialog" aria-modal="true" aria-labelledby="order-detail-title">
@@ -111,7 +110,10 @@ function OrderDetail({ order, onClose, onRefresh }) {
             <h2 id="order-detail-title" className="mt-1 text-2xl font-extrabold text-[#163d2b]">Detail pesanan</h2>
             <p className="mt-1 break-all text-xs text-slate-500">{order.order_id}</p>
           </div>
-          <button type="button" onClick={onClose} className="rounded-full border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600">Tutup</button>
+          <div className="flex shrink-0 gap-2">
+            <button type="button" disabled={loading} onClick={() => void load()} className="rounded-full border border-emerald-800 px-3 py-2 text-sm font-semibold text-emerald-900 disabled:opacity-50">{loading ? "Memuat..." : "Perbarui status"}</button>
+            <button type="button" onClick={onClose} className="rounded-full border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600">Tutup</button>
+          </div>
         </div>
 
         {loading && <p className="py-8 text-sm text-slate-500">Memuat detail pesanan...</p>}
@@ -158,13 +160,14 @@ function OrderDetail({ order, onClose, onRefresh }) {
             <p className="mt-2 text-sm font-semibold text-slate-700">{detail.business_name}</p>
             <p className="mt-1 text-sm leading-6 text-slate-600">{[detail.pickup_address, detail.pickup_city, detail.pickup_province, detail.pickup_postal_code].filter(Boolean).join(", ")}</p>
             <p className="mt-2 text-xs text-slate-500">Jadwal pickup: {formatDate(detail.pickup_time)}{detail.pickup_deadline ? ` – ${formatDate(detail.pickup_deadline)}` : ""}</p>
-            {["ready_for_pickup", "paid", "picked_up"].includes(detail.status) && <>
+            {["ready_for_pickup", "picked_up"].includes(detail.status) && <>
               <p className="mt-4 text-xs font-bold uppercase tracking-wide text-slate-500">Kode pickup</p>
               <p className="mt-1 font-mono text-2xl font-extrabold tracking-widest text-[#163d2b]">{detail.pickup_code}</p>
             </>}
           </section>
           {detail.status === "ready_for_pickup" && <p className="mt-4 rounded-xl bg-emerald-50 p-3 text-xs leading-5 text-emerald-900">Tunjukkan kode ini kepada merchant saat mengambil pesanan. Status akan berubah setelah pickup dikonfirmasi melalui sistem.</p>}
-          {detail.status === "picked_up" && <p className="mt-4 rounded-xl bg-emerald-50 p-3 text-xs text-emerald-900">Pickup telah dikonfirmasi. Kamu dapat memberikan ulasan untuk paket di atas.</p>}
+          {detail.status === "paid" && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-900">Pembayaran diterima. Tunggu status berubah menjadi siap diambil sebelum datang ke merchant.</p>}
+          {detail.status === "picked_up" && <p className="mt-4 rounded-xl bg-emerald-50 p-3 text-xs text-emerald-900">Pickup telah dikonfirmasi{detail.picked_up_at ? ` pada ${formatDate(detail.picked_up_at)}` : ""}. Kamu dapat memberikan ulasan untuk paket di atas.</p>}
         </>}
 
         {reviewItem && <form onSubmit={submitReview} className="mt-5 space-y-3 rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
@@ -191,13 +194,14 @@ function OrderDetail({ order, onClose, onRefresh }) {
 }
 
 export default function CartFlow() {
+  const navigate = useNavigate();
   const [status, setStatus] = useState("all");
   const [history, setHistory] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedOrder, setSelectedOrder] = useState(null);
 
-  const loadHistory = async () => {
+  const loadHistory = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
@@ -208,9 +212,9 @@ export default function CartFlow() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [status]);
 
-  useEffect(() => { loadHistory(); }, [status]);
+  useEffect(() => { void loadHistory(); }, [loadHistory]);
 
   const summary = history?.summary || {};
 
@@ -243,6 +247,7 @@ export default function CartFlow() {
         {!loading && !error && history?.orders?.length === 0 && <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
           <h2 className="font-bold text-[#163d2b]">Belum ada pesanan</h2>
           <p className="mt-2 text-sm text-slate-500">Pesanan yang tercatat pada akunmu akan muncul di halaman ini.</p>
+          <button type="button" onClick={() => navigate("/ExploreConsumer")} className="mt-5 rounded-full bg-[#163d2b] px-5 py-3 text-sm font-bold text-white hover:bg-[#26734d]">Jelajahi paket</button>
         </div>}
         {!loading && !error && history?.orders?.length > 0 && <section className="space-y-3">
           {history.orders.map((order) => <article key={order.order_id} className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
@@ -257,7 +262,7 @@ export default function CartFlow() {
             <div className="mt-4 flex flex-col gap-3 rounded-xl bg-[#f5f8f1] p-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Kode pickup</p>
-                <p className="mt-1 font-mono text-xl font-extrabold tracking-wider text-[#163d2b]">{order.pickup_code || "Belum tersedia"}</p>
+                <p className="mt-1 font-mono text-xl font-extrabold tracking-wider text-[#163d2b]">{["ready_for_pickup", "picked_up"].includes(order.status) ? order.pickup_code || "Belum tersedia" : "Tersedia saat pesanan siap diambil"}</p>
               </div>
               <div className="sm:text-right">
                 <p className="text-xs text-slate-500">Total pesanan</p>

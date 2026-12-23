@@ -1,6 +1,14 @@
-const BASE_URL = import.meta.env.VITE_API_URL || "https://food-waste-wx4u.onrender.com";
+const BASE_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000" : "https://food-waste-wx4u.onrender.com");
+const REQUEST_TIMEOUT_MS = 10_000;
 
 const getToken = () => localStorage.getItem("token");
+
+function redirectToLogin() {
+  const returnPath = window.location.pathname;
+  localStorage.removeItem("token");
+  localStorage.removeItem("role");
+  window.location.assign(`/login?from=${encodeURIComponent(returnPath)}`);
+}
 
 async function readResponse(response) {
   const raw = await response.text();
@@ -16,32 +24,62 @@ async function readResponse(response) {
   return Object.prototype.hasOwnProperty.call(payload, "data") ? payload.data : payload;
 }
 
+async function requestWithTimeout(url, options = {}, onUnauthorized = null) {
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+  try {
+    const response = await fetch(url, { ...options, signal: controller.signal });
+    if ((response.status === 401 || response.status === 403) && onUnauthorized) {
+      onUnauthorized();
+      throw new Error("Sesi tidak sesuai atau sudah berakhir. Silakan login kembali.");
+    }
+    return await readResponse(response);
+  } catch (err) {
+    if (err?.name === "AbortError") {
+      const timeoutError = new Error(
+        "Server tidak merespons dalam 10 detik. Data belum dapat dimuat. Periksa backend dan coba lagi."
+      );
+      timeoutError.code = "API_REQUEST_TIMEOUT";
+      throw timeoutError;
+    }
+    if (err instanceof TypeError) {
+      throw new Error(
+        `Tidak dapat terhubung ke API (${BASE_URL}). Pastikan backend berjalan dan alamat API dapat diakses.`
+      );
+    }
+    throw err;
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
+}
+
 async function publicRequest(path, options = {}) {
-  const response = await fetch(`${BASE_URL}${path}`, {
+  return requestWithTimeout(`${BASE_URL}${path}`, {
     ...options,
     headers: { "Content-Type": "application/json", ...options.headers },
   });
-  return readResponse(response);
 }
 
 async function customerRequest(path, options = {}) {
   const token = getToken();
-  if (!token) throw new Error("Sesi login tidak ditemukan. Silakan login kembali.");
-  const isFormData = options.body instanceof FormData;
-  const response = await fetch(`${BASE_URL}${path}`, {
-    ...options,
-    headers: {
-      Authorization: `Bearer ${token}`,
-      ...(isFormData ? {} : { "Content-Type": "application/json" }),
-      ...options.headers,
-    },
-  });
-  if (response.status === 401) {
-    localStorage.removeItem("token");
-    localStorage.removeItem("role");
-    throw new Error("Sesi login berakhir. Silakan login kembali.");
+  if (!token) {
+    redirectToLogin();
+    throw new Error("Sesi login tidak ditemukan. Silakan login kembali.");
   }
-  return readResponse(response);
+  const isFormData = options.body instanceof FormData;
+  return requestWithTimeout(
+    `${BASE_URL}${path}`,
+    {
+      ...options,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        ...(isFormData ? {} : { "Content-Type": "application/json" }),
+        ...options.headers,
+      },
+    },
+    redirectToLogin
+  );
 }
 
 export const customerAPI = {
@@ -65,13 +103,15 @@ export const customerAPI = {
   },
 
   getProfile: () => customerRequest("/customer/me"),
-  updateProfile: (fields) => {
+  updateProfile: (fields, imageFile = null) => {
     const body = new FormData();
     Object.entries(fields).forEach(([key, value]) => {
       if (value !== undefined && value !== null && value !== "") body.append(key, value);
     });
+    if (imageFile) body.append("profile_image", imageFile);
     return customerRequest("/customer/me", { method: "PUT", body });
   },
+  deleteProfile: () => customerRequest("/customer/me", { method: "DELETE" }),
 
   getImpact: () => customerRequest("/customer/impact"),
   getOrderHistory: (status = "all") => {

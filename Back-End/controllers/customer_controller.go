@@ -4,6 +4,7 @@ import (
 	"backend/dto"
 	"backend/services"
 	"backend/utils"
+	"errors"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -64,4 +65,23 @@ func UpdateCustomerProfile(c *gin.Context) {
 		"Customer profile updated successfully",
 		response,
 	)
+}
+
+func DeleteCustomerAccount(c *gin.Context) {
+	userID := c.MustGet("user_id").(string)
+	imageCleanupPending, err := services.DeleteCustomerAccountService(userID)
+	switch {
+	case errors.Is(err, services.ErrCustomerHasActiveOrders):
+		utils.ErrorResponse(c, http.StatusConflict, err.Error())
+	case errors.Is(err, services.ErrCustomerAccountNotFound):
+		utils.ErrorResponse(c, http.StatusNotFound, err.Error())
+	case err != nil:
+		utils.ErrorResponse(c, http.StatusInternalServerError, err.Error())
+	case imageCleanupPending:
+		utils.SuccessResponse(c, http.StatusOK, "Customer account anonymized, but profile image cleanup is pending", gin.H{
+			"profile_image_cleanup_pending": true,
+		})
+	default:
+		utils.SuccessResponse(c, http.StatusOK, "Customer account anonymized successfully", nil)
+	}
 }

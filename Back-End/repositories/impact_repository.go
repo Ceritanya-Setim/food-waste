@@ -11,7 +11,7 @@ type ImpactStats struct {
 	CompletedOrder int
 }
 
-func GetImpactStats() (
+func GetImpactStats(userID string) (
 	ImpactStats,
 	error,
 ) {
@@ -31,7 +31,8 @@ func GetImpactStats() (
 			ON orders.id = order_items.order_id
 		`).
 		Where(
-			"orders.status = ?",
+			"orders.user_id = ? AND orders.status = ?",
+			userID,
 			models.OrderPickedUp,
 		).
 		Scan(&stats.FoodsSaved).
@@ -66,7 +67,8 @@ func GetImpactStats() (
 			order_items.surplus_food_id
 		`).
 		Where(
-			"orders.status = ?",
+			"orders.user_id = ? AND orders.status = ?",
+			userID,
 			models.OrderPickedUp,
 		).
 		Scan(&stats.MoneySaved).
@@ -80,7 +82,8 @@ func GetImpactStats() (
 	if err := database.DB.
 		Table("orders").
 		Where(
-			"status = ?",
+			"user_id = ? AND status = ?",
+			userID,
 			models.OrderPickedUp,
 		).
 		Count(&completedOrders).

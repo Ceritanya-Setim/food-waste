@@ -10,7 +10,8 @@ import (
 
 func GetImpactController(c *gin.Context) {
 
-	response, err := services.GetImpactService()
+	userID := c.MustGet("user_id").(string)
+	response, err := services.GetImpactService(userID)
 
 	if err != nil {
 

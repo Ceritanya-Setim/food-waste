@@ -75,10 +75,12 @@ func GetMerchantRevenue(
 				0
 			) as total
 		`).
-		Where(
-			"orders.status = ?",
+		Where("orders.status IN ?", []models.OrderStatus{
+			models.OrderPaid,
+			models.OrderReadyForPickup,
+			models.OrderPickedUp,
 			models.OrderCompleted,
-		).
+		}).
 		Where(`
 			orders.business_location_id IN (
 				SELECT id
@@ -141,6 +143,10 @@ func GetSoldMenuCount(
 			order_items.surplus_food_id
 		`).
 		Joins(`
+			JOIN orders
+			ON orders.id = order_items.order_id
+		`).
+		Joins(`
 			JOIN business_locations
 			ON business_locations.id =
 			surplus_foods.business_location_id
@@ -149,6 +155,12 @@ func GetSoldMenuCount(
 			"business_locations.business_id = ?",
 			businessID,
 		).
+		Where("orders.status IN ?", []models.OrderStatus{
+			models.OrderPaid,
+			models.OrderReadyForPickup,
+			models.OrderPickedUp,
+			models.OrderCompleted,
+		}).
 		Scan(&result).
 		Error
 
@@ -171,9 +183,9 @@ func GetTotalDiscount(
 			COALESCE(
 				SUM(
 					(
-						surplus_foods.original_price
+						COALESCE(order_items.original_price_snapshot, surplus_foods.original_price)
 						-
-						surplus_foods.discount_price
+						COALESCE(order_items.unit_price_snapshot, order_items.price_per_item)
 					)
 					*
 					order_items.quantity
@@ -187,6 +199,10 @@ func GetTotalDiscount(
 			order_items.surplus_food_id
 		`).
 		Joins(`
+			JOIN orders
+			ON orders.id = order_items.order_id
+		`).
+		Joins(`
 			JOIN business_locations
 			ON business_locations.id =
 			surplus_foods.business_location_id
@@ -195,6 +211,12 @@ func GetTotalDiscount(
 			"business_locations.business_id = ?",
 			businessID,
 		).
+		Where("orders.status IN ?", []models.OrderStatus{
+			models.OrderPaid,
+			models.OrderReadyForPickup,
+			models.OrderPickedUp,
+			models.OrderCompleted,
+		}).
 		Scan(&result).
 		Error
 
